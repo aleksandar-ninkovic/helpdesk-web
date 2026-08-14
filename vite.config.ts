@@ -25,7 +25,7 @@ export default defineConfig({
   },
   server: {
     host: true,
-    port: 5173,
+    port: 443,
     https: hasCerts ? { cert: fs.readFileSync(certPath), key: fs.readFileSync(keyPath) } : undefined,
   },
 })
