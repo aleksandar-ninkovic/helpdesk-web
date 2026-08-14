@@ -35,18 +35,25 @@ header nav {
   font-size: 0.9rem;
 }
 
+/* Both colours have to be set together: theming only the text leaves the
+   browser's default white field behind it, which disappears in dark mode. */
 input,
 button {
   font: inherit;
   color: var(--color-text);
+  background: var(--color-background-soft);
   padding: 0.5rem;
   border-radius: 4px;
   border: 1px solid var(--color-border);
 }
 
+input:focus-visible {
+  outline: 2px solid hsla(160, 100%, 37%, 1);
+  outline-offset: 1px;
+}
+
 button {
   cursor: pointer;
-  background: var(--color-background-soft);
 }
 
 button:disabled {
