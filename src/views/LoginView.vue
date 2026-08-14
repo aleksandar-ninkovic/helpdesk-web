@@ -48,8 +48,6 @@ async function onSubmit() {
       </button>
     </form>
 
-    <p>
-      No account? <RouterLink to="/register">Register</RouterLink>
-    </p>
+    <p>No account? <RouterLink to="/register">Register</RouterLink></p>
   </main>
 </template>

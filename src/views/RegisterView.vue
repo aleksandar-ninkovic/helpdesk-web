@@ -53,7 +53,12 @@ async function onSubmit() {
 
       <label>
         Confirm password
-        <input v-model="passwordConfirmation" type="password" autocomplete="new-password" required />
+        <input
+          v-model="passwordConfirmation"
+          type="password"
+          autocomplete="new-password"
+          required
+        />
       </label>
 
       <button type="submit" :disabled="submitting">
@@ -61,8 +66,6 @@ async function onSubmit() {
       </button>
     </form>
 
-    <p>
-      Already have an account? <RouterLink to="/login">Log in</RouterLink>
-    </p>
+    <p>Already have an account? <RouterLink to="/login">Log in</RouterLink></p>
   </main>
 </template>
