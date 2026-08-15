@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuthStore, extractValidationErrors, type ValidationErrors } from '@/stores/auth'
+import { useAuthStore } from '@/stores/auth'
+import { extractValidationErrors, type ValidationErrors } from '@/lib/validation'
 
 const router = useRouter()
 const auth = useAuthStore()

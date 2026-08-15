@@ -14,13 +14,17 @@ import type { Inbox, TenantUser } from '@/types/helpdesk'
 export const useLookupsStore = defineStore('lookups', () => {
   const inboxes = ref<Inbox[]>([])
   const users = ref<TenantUser[]>([])
-  const loaded = ref(false)
 
+  /**
+   * Deliberately uncached.
+   *
+   * These lists are per-user, not per-tenant: an agent sees only the inboxes
+   * they're a member of, an admin sees all of them. A cache that survived a
+   * logout showed the previous user's inboxes to the next one. Called once
+   * per visit to the conversation screen, so refetching costs two small
+   * requests and removes a whole class of staleness.
+   */
   async function load(): Promise<void> {
-    if (loaded.value) {
-      return
-    }
-
     const [inboxResponse, userResponse] = await Promise.all([
       api.get<{ data: Inbox[] }>('/api/inboxes'),
       api.get<{ data: TenantUser[] }>('/api/users'),
@@ -28,8 +32,12 @@ export const useLookupsStore = defineStore('lookups', () => {
 
     inboxes.value = inboxResponse.data.data
     users.value = userResponse.data.data
-    loaded.value = true
   }
 
-  return { inboxes, users, loaded, load }
+  function reset(): void {
+    inboxes.value = []
+    users.value = []
+  }
+
+  return { inboxes, users, load, reset }
 })

@@ -130,6 +130,19 @@ describe('conversations store', () => {
     expect(store.errors.body?.[0]).toBe('The body field is required.')
   })
 
+  it('reset clears list and selection so nothing outlives a session', async () => {
+    api.get.mockResolvedValue({ data: { data: [conversation] } })
+    const store = useConversationsStore()
+    await store.loadList()
+    store.filters.status = 'open'
+
+    store.reset()
+
+    expect(store.list).toEqual([])
+    expect(store.current).toBeNull()
+    expect(store.filters.status).toBe('')
+  })
+
   it('keeps the thread when updating status, since PATCH does not return messages', async () => {
     api.get.mockResolvedValue({
       data: { data: { ...conversation, messages: [{ id: 1, body_text: 'hi' }] } },

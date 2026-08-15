@@ -1,24 +1,13 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import { isAxiosError } from 'axios'
 import api, { ensureCsrfCookie } from '@/lib/api'
+import { useConversationsStore } from '@/stores/conversations'
+import { useLookupsStore } from '@/stores/lookups'
 
 export interface User {
   id: number
   name: string
   email: string
-}
-
-export interface ValidationErrors {
-  [field: string]: string[]
-}
-
-/** Laravel's standard validation error response shape (422). */
-export function extractValidationErrors(error: unknown): ValidationErrors | null {
-  if (isAxiosError(error) && error.response?.status === 422) {
-    return error.response.data.errors ?? null
-  }
-  return null
 }
 
 export const useAuthStore = defineStore('auth', () => {
@@ -68,6 +57,13 @@ export const useAuthStore = defineStore('auth', () => {
   async function logout(): Promise<void> {
     await api.post('/api/logout')
     user.value = null
+
+    // Pinia stores outlive a logout — they're module state, not page state —
+    // so whatever the previous user loaded would still be sitting there for
+    // the next one. That leaked another user's inbox names into the filter
+    // dropdown once already.
+    useConversationsStore().reset()
+    useLookupsStore().reset()
   }
 
   return { user, initialized, fetchUser, login, acceptInvitation, logout }

@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import api from '@/lib/api'
-import { extractValidationErrors, type ValidationErrors } from '@/stores/auth'
+import { extractValidationErrors, type ValidationErrors } from '@/lib/validation'
 import type {
   Conversation,
   ConversationPriority,
@@ -159,6 +159,14 @@ export const useConversationsStore = defineStore('conversations', () => {
     }
   }
 
+  /** Clears everything, so one user's data can't outlive their session. */
+  function reset(): void {
+    list.value = []
+    current.value = null
+    filters.value = { inbox_id: '', status: '', assignee_id: '' }
+    errors.value = {}
+  }
+
   return {
     list,
     listLoading,
@@ -171,5 +179,6 @@ export const useConversationsStore = defineStore('conversations', () => {
     close,
     reply,
     update,
+    reset,
   }
 })

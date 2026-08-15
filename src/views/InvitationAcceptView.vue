@@ -2,7 +2,8 @@
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '@/lib/api'
-import { useAuthStore, extractValidationErrors, type ValidationErrors } from '@/stores/auth'
+import { useAuthStore } from '@/stores/auth'
+import { extractValidationErrors, type ValidationErrors } from '@/lib/validation'
 
 interface InvitationPreview {
   email: string
