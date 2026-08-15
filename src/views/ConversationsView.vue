@@ -104,7 +104,11 @@ async function send(body: string, visibility: MessageVisibility): Promise<void> 
 .pane {
   display: flex;
   flex-direction: column;
+  /* Both minimums are needed for a grid child that scrolls: without them it
+     grows to fit its content rather than its column, and the overflow spills
+     into the neighbouring pane. */
   min-height: 0;
+  min-width: 0;
 }
 
 .list-pane {

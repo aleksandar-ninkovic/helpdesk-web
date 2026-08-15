@@ -21,3 +21,12 @@ const model = defineModel<string | number>({ required: true })
     </select>
   </label>
 </template>
+
+<style scoped>
+select {
+  /* Both are needed: width caps it at the column, min-width lets it go below
+     its intrinsic content size instead of forcing the column wider. */
+  width: 100%;
+  min-width: 0;
+}
+</style>

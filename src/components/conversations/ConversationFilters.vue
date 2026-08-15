@@ -54,7 +54,11 @@ const statusOptions = [
 <style scoped>
 .filters {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* minmax(0, …) rather than 1fr: a grid item defaults to min-width:auto, so a
+     select refuses to shrink below its longest option ("Unassigned", a long
+     name) and spills out of the pane. The 0 minimum lets it be clipped to its
+     share instead. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.5rem;
   padding: 0.75rem;
   border-bottom: 1px solid var(--color-border);

@@ -23,8 +23,10 @@
   --paper: rgba(235, 235, 235, 0.9);
   --paper-dim: rgba(235, 235, 235, 0.6);
 
-  --line-light: rgba(60, 60, 60, 0.16);
-  --line-light-strong: rgba(60, 60, 60, 0.3);
+  /* Light needs more contrast than it looks like it should on paper: at 0.12
+     the pane borders were invisible on white. */
+  --line-light: rgba(60, 60, 60, 0.28);
+  --line-light-strong: rgba(60, 60, 60, 0.45);
   --line-dark: rgba(84, 84, 84, 0.5);
   --line-dark-strong: rgba(84, 84, 84, 0.75);
 
