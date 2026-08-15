@@ -1,7 +1,11 @@
+# Pinned so the project name (and therefore volume names) doesn't change
+# if the directory is renamed.
+name: helpdesk-web
+
 services:
   frontend:
     image: node:22-alpine
-    container_name: laravel12-frontend
+    container_name: helpdesk-web
     restart: unless-stopped
     working_dir: /app
     command: sh -c "npm install && npm run dev"

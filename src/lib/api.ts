@@ -3,7 +3,7 @@ import axios from 'axios'
 /**
  * The API origin for the tenant currently being viewed.
  *
- * Each tenant is served from its own subdomain (acme.laravel12.test), with
+ * Each tenant is served from its own subdomain (acme.helpdesk.test), with
  * the API on the same host at a different port. Deriving the origin from
  * window.location rather than hardcoding it is what keeps a tenant's SPA
  * talking to its own tenant's API — a fixed URL would send every tenant's

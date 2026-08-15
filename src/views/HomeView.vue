@@ -28,7 +28,7 @@ const signedInAs = computed(() => {
     </template>
 
     <template v-else-if="auth.initialized">
-      <h1>{{ tenant.tenant?.name ?? 'laravel12' }}</h1>
+      <h1>{{ tenant.tenant?.name ?? 'Helpdesk' }}</h1>
       <p v-if="!tenant.tenant">
         No workspace selected — open a workspace subdomain to work within one.
       </p>
