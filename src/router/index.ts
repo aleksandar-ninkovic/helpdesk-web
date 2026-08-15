@@ -18,9 +18,11 @@ const router = createRouter({
       meta: { guestOnly: true },
     },
     {
-      path: '/register',
-      name: 'register',
-      component: () => import('../views/RegisterView.vue'),
+      // The token is the credential; the view resolves it before showing
+      // anything.
+      path: '/invitations/:token',
+      name: 'invitation.accept',
+      component: () => import('../views/InvitationAcceptView.vue'),
       meta: { guestOnly: true },
     },
   ],

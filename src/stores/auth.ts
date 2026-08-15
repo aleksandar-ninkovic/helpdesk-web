@@ -45,16 +45,20 @@ export const useAuthStore = defineStore('auth', () => {
     await fetchUser()
   }
 
-  async function register(
+  /**
+   * Accepting an invitation is the only way an account is created — there is
+   * no self-registration. The email isn't sent: it comes from the invitation
+   * server-side, so acceptance can't be pointed at a different address.
+   */
+  async function acceptInvitation(
+    token: string,
     name: string,
-    email: string,
     password: string,
     passwordConfirmation: string,
   ): Promise<void> {
     await ensureCsrfCookie()
-    await api.post('/api/register', {
+    await api.post(`/api/invitations/token/${token}/accept`, {
       name,
-      email,
       password,
       password_confirmation: passwordConfirmation,
     })
@@ -66,5 +70,5 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
   }
 
-  return { user, initialized, fetchUser, login, register, logout }
+  return { user, initialized, fetchUser, login, acceptInvitation, logout }
 })

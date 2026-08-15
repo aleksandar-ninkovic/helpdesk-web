@@ -32,10 +32,7 @@ const signedInAs = computed(() => {
       <p v-if="!tenant.tenant">
         No workspace selected — open a workspace subdomain to work within one.
       </p>
-      <p v-else>
-        <RouterLink to="/login">Log in</RouterLink> or
-        <RouterLink to="/register">register</RouterLink> to continue.
-      </p>
+      <p v-else><RouterLink to="/login">Log in</RouterLink> to continue.</p>
     </template>
   </main>
 </template>

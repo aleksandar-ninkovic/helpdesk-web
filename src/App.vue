@@ -31,7 +31,6 @@ async function onLogout() {
         </template>
         <template v-else-if="auth.initialized">
           <RouterLink to="/login">Log in</RouterLink>
-          <RouterLink to="/register">Register</RouterLink>
         </template>
 
         <span v-if="tenant.tenant" class="tenant-badge">{{ tenant.tenant.name }}</span>

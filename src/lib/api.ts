@@ -31,8 +31,9 @@ const api = axios.create({
 })
 
 /**
- * Must be called before login/register/logout so the browser has a fresh
- * XSRF-TOKEN cookie to send back as the X-XSRF-TOKEN header.
+ * Must be called before login, logout, or accepting an invitation, so the
+ * browser holds a fresh XSRF-TOKEN cookie to send back as the X-XSRF-TOKEN
+ * header.
  */
 export async function ensureCsrfCookie(): Promise<void> {
   await api.get('/sanctum/csrf-cookie')

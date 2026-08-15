@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { RouterLink, useRouter } from 'vue-router'
+import { useRouter } from 'vue-router'
 import { useAuthStore, extractValidationErrors, type ValidationErrors } from '@/stores/auth'
 
 const router = useRouter()
@@ -47,7 +47,5 @@ async function onSubmit() {
         {{ submitting ? 'Logging in…' : 'Log in' }}
       </button>
     </form>
-
-    <p>No account? <RouterLink to="/register">Register</RouterLink></p>
   </main>
 </template>
