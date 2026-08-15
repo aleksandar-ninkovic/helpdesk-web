@@ -1,82 +1,56 @@
 @import './base.css';
+@import 'tailwindcss';
 
+/*
+ * Tailwind v4 is configured in CSS — there is no tailwind.config.js. Anything
+ * declared in @theme becomes a utility: `--color-surface` here is what makes
+ * `bg-surface` and `text-surface` exist.
+ *
+ * These point at the semantic variables already defined in base.css rather
+ * than at fixed colours, which is what keeps dark mode working: base.css
+ * swaps those variables under prefers-color-scheme, and every Tailwind
+ * utility built on them follows automatically.
+ */
+@theme {
+  --color-surface: var(--color-background);
+  --color-surface-soft: var(--color-background-soft);
+  --color-surface-mute: var(--color-background-mute);
+  --color-line: var(--color-border);
+  --color-line-strong: var(--color-border-hover);
+  --color-body: var(--color-text);
+  --color-heading: var(--color-heading);
+  --color-brand: hsl(160 100% 37%);
+  --color-danger: hsl(343 78% 51%);
+}
+
+/*
+ * The handful of clusters that would otherwise be repeated across every
+ * template. Keeping them here means a component's markup stays readable as
+ * markup — the trade-off that makes Tailwind bearable in a codebase meant to
+ * be read rather than written.
+ */
+@layer components {
+  .field {
+    @apply w-full rounded border border-line bg-surface-soft px-3 py-2 text-body;
+  }
+
+  .field:focus-visible {
+    @apply outline-2 outline-offset-1 outline-brand;
+  }
+
+  .panel {
+    @apply rounded border border-line bg-surface;
+  }
+
+  .muted {
+    @apply text-sm opacity-70;
+  }
+}
+
+/* Layout shell. The app owns the full viewport rather than a centred column,
+   because the conversation screen is two panes that each scroll on their own. */
 #app {
-  max-width: 640px;
-  margin: 0 auto;
-  padding: 2rem;
-}
-
-a {
-  color: hsla(160, 100%, 37%, 1);
-}
-
-header nav {
-  display: flex;
-  gap: 1rem;
-  align-items: center;
-  margin-bottom: 2rem;
-}
-
-.auth-form {
-  max-width: 320px;
-}
-
-.auth-form form {
+  height: 100vh;
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
-  margin: 1rem 0;
-}
-
-.auth-form label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.9rem;
-}
-
-/* Both colours have to be set together: theming only the text leaves the
-   browser's default white field behind it, which disappears in dark mode. */
-input,
-button {
-  font: inherit;
-  color: var(--color-text);
-  background: var(--color-background-soft);
-  padding: 0.5rem;
-  border-radius: 4px;
-  border: 1px solid var(--color-border);
-}
-
-input:focus-visible {
-  outline: 2px solid hsla(160, 100%, 37%, 1);
-  outline-offset: 1px;
-}
-
-button {
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.6;
-  cursor: default;
-}
-
-.error {
-  color: #e0245e;
-  font-size: 0.85rem;
-}
-
-/* Which tenant you're looking at, pushed to the end of the nav. */
-.tenant-badge {
-  margin-left: auto;
-  padding: 0.15rem 0.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  font-size: 0.8rem;
-  color: var(--color-heading);
-}
-
-.notice {
-  margin-top: 4rem;
-  text-align: center;
 }

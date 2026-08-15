@@ -1,0 +1,146 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createPinia, setActivePinia } from 'pinia'
+import { useConversationsStore } from '@/stores/conversations'
+
+/*
+ * The api module is mocked rather than the network, so these tests describe
+ * what the store does with a response — which is where the logic actually is.
+ * Whether axios can reach Laravel is the API suite's problem, not this one's.
+ */
+vi.mock('@/lib/api', () => ({
+  default: {
+    get: vi.fn(),
+    post: vi.fn(),
+    patch: vi.fn(),
+  },
+}))
+
+// Imported after the mock so we get the mocked instance.
+const api = (await import('@/lib/api')).default as unknown as {
+  get: ReturnType<typeof vi.fn>
+  post: ReturnType<typeof vi.fn>
+  patch: ReturnType<typeof vi.fn>
+}
+
+/** An axios-shaped 422, which is what Laravel sends for validation failures. */
+function validationError(errors: Record<string, string[]>) {
+  return {
+    isAxiosError: true,
+    response: { status: 422, data: { errors } },
+  }
+}
+
+const conversation = {
+  id: 7,
+  subject: 'Password reset',
+  status: 'open' as const,
+  priority: 'normal' as const,
+  last_message_at: '2026-08-15T10:00:00Z',
+  created_at: '2026-08-15T09:00:00Z',
+  messages: [],
+}
+
+describe('conversations store', () => {
+  beforeEach(() => {
+    setActivePinia(createPinia())
+    vi.clearAllMocks()
+  })
+
+  it('loads the list', async () => {
+    api.get.mockResolvedValue({ data: { data: [conversation] } })
+    const store = useConversationsStore()
+
+    await store.loadList()
+
+    expect(store.list).toHaveLength(1)
+    expect(store.listLoading).toBe(false)
+  })
+
+  it('sends only the filters that are set', async () => {
+    api.get.mockResolvedValue({ data: { data: [] } })
+    const store = useConversationsStore()
+
+    store.filters.status = 'open'
+    // inbox_id and assignee_id stay empty and must not be sent, or the API
+    // would filter on an empty value.
+    await store.loadList()
+
+    expect(api.get).toHaveBeenCalledWith('/api/conversations', { params: { status: 'open' } })
+  })
+
+  it('opens a conversation', async () => {
+    api.get.mockResolvedValue({ data: { data: conversation } })
+    const store = useConversationsStore()
+
+    await store.open(7)
+
+    expect(store.current?.id).toBe(7)
+  })
+
+  it('treats an unreachable conversation as simply not there', async () => {
+    api.get.mockRejectedValue({ isAxiosError: true, response: { status: 403 } })
+    const store = useConversationsStore()
+
+    await store.open(7)
+
+    expect(store.current).toBeNull()
+    expect(store.currentLoading).toBe(false)
+  })
+
+  it('appends a reply to the open thread instead of refetching', async () => {
+    api.get.mockResolvedValue({ data: { data: { ...conversation, messages: [] } } })
+    api.post.mockResolvedValue({
+      data: { data: { id: 99, body_text: 'On it', visibility: 'public', created_at: 'now' } },
+    })
+    const store = useConversationsStore()
+    await store.open(7)
+
+    const ok = await store.reply('On it', 'public')
+
+    expect(ok).toBe(true)
+    expect(store.current?.messages).toHaveLength(1)
+    expect(api.get).toHaveBeenCalledTimes(1) // no refetch
+  })
+
+  it('moves the matching list row when a reply lands', async () => {
+    api.get
+      .mockResolvedValueOnce({ data: { data: [{ ...conversation, last_message_at: 'old' }] } })
+      .mockResolvedValueOnce({ data: { data: conversation } })
+    api.post.mockResolvedValue({
+      data: { data: { id: 99, body_text: 'On it', visibility: 'public', created_at: 'newer' } },
+    })
+    const store = useConversationsStore()
+    await store.loadList()
+    await store.open(7)
+
+    await store.reply('On it', 'public')
+
+    expect(store.list[0]?.last_message_at).toBe('newer')
+  })
+
+  it('surfaces a validation failure as field errors', async () => {
+    api.get.mockResolvedValue({ data: { data: conversation } })
+    api.post.mockRejectedValue(validationError({ body: ['The body field is required.'] }))
+    const store = useConversationsStore()
+    await store.open(7)
+
+    const ok = await store.reply('', 'public')
+
+    expect(ok).toBe(false)
+    expect(store.errors.body?.[0]).toBe('The body field is required.')
+  })
+
+  it('keeps the thread when updating status, since PATCH does not return messages', async () => {
+    api.get.mockResolvedValue({
+      data: { data: { ...conversation, messages: [{ id: 1, body_text: 'hi' }] } },
+    })
+    api.patch.mockResolvedValue({ data: { data: { ...conversation, status: 'resolved' } } })
+    const store = useConversationsStore()
+    await store.open(7)
+
+    await store.update({ status: 'resolved' })
+
+    expect(store.current?.status).toBe('resolved')
+    expect(store.current?.messages).toHaveLength(1)
+  })
+})

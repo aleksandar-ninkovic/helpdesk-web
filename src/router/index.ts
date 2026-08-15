@@ -18,6 +18,20 @@ const router = createRouter({
       meta: { guestOnly: true },
     },
     {
+      // Both paths render the same view: the id decides what the right pane
+      // shows, and the list stays mounted between them.
+      path: '/conversations',
+      name: 'conversations',
+      component: () => import('../views/ConversationsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/conversations/:id',
+      name: 'conversation',
+      component: () => import('../views/ConversationsView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
       // The token is the credential; the view resolves it before showing
       // anything.
       path: '/invitations/:token',
@@ -44,7 +58,13 @@ router.beforeEach(async (to) => {
   }
 
   if (to.meta.guestOnly && auth.user) {
-    return { name: 'home' }
+    return { name: 'conversations' }
+  }
+
+  // The API would refuse these anyway; this just avoids rendering a screen
+  // that can only fill itself with 401s.
+  if (to.meta.requiresAuth && !auth.user) {
+    return { name: 'login' }
   }
 })
 

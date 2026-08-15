@@ -1,0 +1,175 @@
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+import api from '@/lib/api'
+import { extractValidationErrors, type ValidationErrors } from '@/stores/auth'
+import type {
+  Conversation,
+  ConversationPriority,
+  ConversationStatus,
+  Message,
+  MessageVisibility,
+  Paginated,
+} from '@/types/helpdesk'
+
+/** What the list can be narrowed by. Empty string means "no filter". */
+export interface ConversationFilters {
+  inbox_id: number | ''
+  status: ConversationStatus | ''
+  assignee_id: number | ''
+}
+
+export const useConversationsStore = defineStore('conversations', () => {
+  /*
+   * The list and the open conversation are kept separately on purpose.
+   *
+   * They come from different endpoints returning different amounts of data —
+   * the list has no messages, the detail does — and they change at different
+   * times. Posting a reply should update the open thread without refetching
+   * the whole list, and merging them into one structure would make that
+   * awkward to express and easy to get wrong.
+   */
+  const list = ref<Conversation[]>([])
+  const listLoading = ref(false)
+
+  const current = ref<Conversation | null>(null)
+  const currentLoading = ref(false)
+
+  const filters = ref<ConversationFilters>({ inbox_id: '', status: '', assignee_id: '' })
+  const errors = ref<ValidationErrors>({})
+
+  /** Drops empty values so we don't send `?status=` and filter on nothing. */
+  function activeFilters(): Record<string, string | number> {
+    const params: Record<string, string | number> = {}
+
+    for (const [key, value] of Object.entries(filters.value)) {
+      if (value !== '') {
+        params[key] = value
+      }
+    }
+
+    return params
+  }
+
+  async function loadList(): Promise<void> {
+    listLoading.value = true
+
+    try {
+      const { data } = await api.get<Paginated<Conversation>>('/api/conversations', {
+        params: activeFilters(),
+      })
+      list.value = data.data
+    } finally {
+      listLoading.value = false
+    }
+  }
+
+  async function open(id: number): Promise<void> {
+    currentLoading.value = true
+    errors.value = {}
+
+    try {
+      const { data } = await api.get<{ data: Conversation }>(`/api/conversations/${id}`)
+      current.value = data.data
+    } catch {
+      // A conversation in an inbox you can't reach answers 403, and one from
+      // another tenant 404. Both mean the same thing to the UI: not yours.
+      current.value = null
+    } finally {
+      currentLoading.value = false
+    }
+  }
+
+  function close(): void {
+    current.value = null
+    errors.value = {}
+  }
+
+  /**
+   * Appends to the open thread rather than refetching it, so the reply shows
+   * up immediately and the scroll position survives.
+   */
+  async function reply(body: string, visibility: MessageVisibility): Promise<boolean> {
+    if (current.value === null) {
+      return false
+    }
+
+    errors.value = {}
+
+    try {
+      const { data } = await api.post<{ data: Message }>(
+        `/api/conversations/${current.value.id}/messages`,
+        { body, visibility },
+      )
+
+      current.value.messages = [...(current.value.messages ?? []), data.data]
+
+      // The list row shows last activity, so it has to move too.
+      touchListRow(current.value.id, { last_message_at: data.data.created_at })
+
+      return true
+    } catch (error) {
+      errors.value = extractValidationErrors(error) ?? { body: ['Could not post that message.'] }
+
+      return false
+    }
+  }
+
+  /** Status, priority or assignee. Only send what changed. */
+  async function update(changes: {
+    status?: ConversationStatus
+    priority?: ConversationPriority
+    assignee_id?: number | null
+  }): Promise<boolean> {
+    if (current.value === null) {
+      return false
+    }
+
+    errors.value = {}
+
+    try {
+      const { data } = await api.patch<{ data: Conversation }>(
+        `/api/conversations/${current.value.id}`,
+        changes,
+      )
+
+      // Keep the messages we already have: the PATCH response doesn't include
+      // them, and dropping them would blank the thread.
+      current.value = { ...data.data, messages: current.value.messages }
+      touchListRow(data.data.id, data.data)
+
+      return true
+    } catch (error) {
+      errors.value = extractValidationErrors(error) ?? { status: ['Could not update.'] }
+
+      return false
+    }
+  }
+
+  /**
+   * Patches one row of the list in place, so the list doesn't need refetching.
+   * Mutates the existing object rather than replacing it by index — Vue tracks
+   * that fine, and it avoids indexed access that TypeScript can't prove is
+   * defined.
+   */
+  function touchListRow(id: number, changes: Partial<Conversation>): void {
+    const row = list.value.find((conversation) => conversation.id === id)
+
+    if (row !== undefined) {
+      Object.assign(row, changes)
+    }
+  }
+
+  return {
+    list,
+    listLoading,
+    current,
+    currentLoading,
+    filters,
+    errors,
+    loadList,
+    open,
+    close,
+    reply,
+    update,
+  }
+})

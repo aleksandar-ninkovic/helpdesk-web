@@ -1,0 +1,98 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import { useRoute } from 'vue-router'
+import ConversationFilters from '@/components/conversations/ConversationFilters.vue'
+import ConversationList from '@/components/conversations/ConversationList.vue'
+import ConversationThread from '@/components/conversations/ConversationThread.vue'
+import ConversationToolbar from '@/components/conversations/ConversationToolbar.vue'
+import MessageComposer from '@/components/conversations/MessageComposer.vue'
+import { useConversationsStore } from '@/stores/conversations'
+import { useLookupsStore } from '@/stores/lookups'
+import type { MessageVisibility } from '@/types/helpdesk'
+
+const route = useRoute()
+const conversations = useConversationsStore()
+const lookups = useLookupsStore()
+
+const composer = ref<InstanceType<typeof MessageComposer> | null>(null)
+
+/**
+ * The route owns which conversation is open, not local state. That way the
+ * URL is shareable, the back button works, and the list can stay mounted
+ * while the right pane changes — so replying doesn't lose your place.
+ */
+const openId = computed(() => (route.params.id ? Number(route.params.id) : null))
+
+lookups.load()
+conversations.loadList()
+
+watch(
+  openId,
+  (id) => {
+    if (id === null) {
+      conversations.close()
+    } else {
+      conversations.open(id)
+    }
+  },
+  { immediate: true },
+)
+
+// Refetch when a filter changes. Deep, because the filters object is replaced
+// field by field rather than wholesale.
+watch(() => conversations.filters, conversations.loadList, { deep: true })
+
+async function send(body: string, visibility: MessageVisibility): Promise<void> {
+  const posted = await conversations.reply(body, visibility)
+
+  // Only clear the box if it actually sent; otherwise the text stays put and
+  // the error is shown beneath it.
+  if (posted) {
+    composer.value?.reset()
+  } else {
+    composer.value?.finish()
+  }
+}
+</script>
+
+<template>
+  <!-- Two panes side by side on a wide screen. On a narrow one the list is
+       hidden as soon as a conversation is open, so the thread gets the room. -->
+  <div class="grid min-h-0 flex-1 md:grid-cols-[22rem_1fr]">
+    <section
+      class="flex min-h-0 flex-col border-r border-line"
+      :class="openId !== null ? 'hidden md:flex' : 'flex'"
+    >
+      <ConversationFilters
+        v-model="conversations.filters"
+        :inboxes="lookups.inboxes"
+        :users="lookups.users"
+      />
+      <ConversationList
+        :conversations="conversations.list"
+        :loading="conversations.listLoading"
+        :selected-id="openId"
+      />
+    </section>
+
+    <section class="flex min-h-0 flex-col">
+      <p v-if="openId === null" class="muted p-6">Pick a conversation on the left.</p>
+
+      <p v-else-if="conversations.currentLoading" class="muted p-6">Loading…</p>
+
+      <p v-else-if="conversations.current === null" class="muted p-6">
+        That conversation isn't available.
+      </p>
+
+      <template v-else>
+        <ConversationToolbar
+          :conversation="conversations.current"
+          :users="lookups.users"
+          @update="conversations.update"
+        />
+        <ConversationThread :conversation="conversations.current" />
+        <MessageComposer ref="composer" :errors="conversations.errors" @send="send" />
+      </template>
+    </section>
+  </div>
+</template>

@@ -1,0 +1,71 @@
+/**
+ * The shapes the API actually returns.
+ *
+ * These mirror the Laravel resources one-for-one — ConversationResource,
+ * MessageResource and so on. When an API resource changes, this file is the
+ * one place to follow it, and TypeScript will point at every component that
+ * cared.
+ */
+
+/** Matches App\Enums\ConversationStatus. */
+export type ConversationStatus = 'open' | 'pending' | 'resolved' | 'closed'
+
+/** Matches App\Enums\ConversationPriority. */
+export type ConversationPriority = 'low' | 'normal' | 'high' | 'urgent'
+
+/** Matches App\Enums\MessageVisibility. */
+export type MessageVisibility = 'public' | 'internal'
+
+export interface Inbox {
+  id: number
+  name: string
+  channel: string
+  address: string
+}
+
+export interface Contact {
+  id: number
+  name: string | null
+  email: string
+}
+
+export interface TenantUser {
+  id: number
+  name: string
+  role: string
+}
+
+export interface MessageAuthor {
+  /** 'contact' for inbound, 'agent' for anyone on the team. */
+  kind: 'contact' | 'agent'
+  name: string
+}
+
+export interface Message {
+  id: number
+  visibility: MessageVisibility
+  body_text: string
+  body_html: string | null
+  author?: MessageAuthor
+  created_at: string
+}
+
+export interface Conversation {
+  id: number
+  subject: string | null
+  status: ConversationStatus
+  priority: ConversationPriority
+  last_message_at: string | null
+  created_at: string
+  inbox?: Inbox
+  contact?: Contact
+  assignee?: { id: number | null; name: string | null }
+  /** Only present on the detail endpoint, not in the list. */
+  messages?: Message[]
+}
+
+/** What GET /api/conversations returns — a paginated resource collection. */
+export interface Paginated<T> {
+  data: T[]
+  meta?: { current_page: number; last_page: number; total: number }
+}
