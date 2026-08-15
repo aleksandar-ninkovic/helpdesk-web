@@ -4,7 +4,6 @@ import fs from 'node:fs'
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import vueDevTools from 'vite-plugin-vue-devtools'
-import tailwindcss from '@tailwindcss/vite'
 
 // Local mkcert cert (see certs/generate.sh), issued from the same local CA
 // as the Laravel API's cert so both share a trusted https://helpdesk.test
@@ -18,9 +17,6 @@ export default defineConfig({
   plugins: [
     vue(),
     vueDevTools(),
-    // Tailwind v4 is a Vite plugin rather than a PostCSS step, and needs no
-    // tailwind.config.js — the theme is declared in CSS, in main.css.
-    tailwindcss(),
   ],
   resolve: {
     alias: {

@@ -44,9 +44,19 @@ const statusOptions = [
 </script>
 
 <template>
-  <div class="grid grid-cols-3 gap-2 border-b border-line p-3">
+  <div class="filters">
     <AppSelect v-model="inbox" label="Inbox" :options="inboxOptions" />
     <AppSelect v-model="status" label="Status" :options="statusOptions" />
     <AppSelect v-model="assignee" label="Assignee" :options="assigneeOptions" />
   </div>
 </template>
+
+<style scoped>
+.filters {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+</style>

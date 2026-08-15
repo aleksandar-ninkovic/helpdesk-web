@@ -1,56 +1,137 @@
 @import './base.css';
-@import 'tailwindcss';
 
 /*
- * Tailwind v4 is configured in CSS — there is no tailwind.config.js. Anything
- * declared in @theme becomes a utility: `--color-surface` here is what makes
- * `bg-surface` and `text-surface` exist.
+ * Global element styles and the handful of classes shared across components.
  *
- * These point at the semantic variables already defined in base.css rather
- * than at fixed colours, which is what keeps dark mode working: base.css
- * swaps those variables under prefers-color-scheme, and every Tailwind
- * utility built on them follows automatically.
+ * Anything specific to one component lives in that component's <style scoped>
+ * block instead — so "where are these styles from?" has two answers, both
+ * easy to check: here, or the file you're already looking at.
  */
-@theme {
-  --color-surface: var(--color-background);
-  --color-surface-soft: var(--color-background-soft);
-  --color-surface-mute: var(--color-background-mute);
-  --color-line: var(--color-border);
-  --color-line-strong: var(--color-border-hover);
-  --color-body: var(--color-text);
-  --color-heading: var(--color-heading);
-  --color-brand: hsl(160 100% 37%);
-  --color-danger: hsl(343 78% 51%);
-}
 
-/*
- * The handful of clusters that would otherwise be repeated across every
- * template. Keeping them here means a component's markup stays readable as
- * markup — the trade-off that makes Tailwind bearable in a codebase meant to
- * be read rather than written.
- */
-@layer components {
-  .field {
-    @apply w-full rounded border border-line bg-surface-soft px-3 py-2 text-body;
-  }
-
-  .field:focus-visible {
-    @apply outline-2 outline-offset-1 outline-brand;
-  }
-
-  .panel {
-    @apply rounded border border-line bg-surface;
-  }
-
-  .muted {
-    @apply text-sm opacity-70;
-  }
-}
-
-/* Layout shell. The app owns the full viewport rather than a centred column,
-   because the conversation screen is two panes that each scroll on their own. */
 #app {
   height: 100vh;
   display: flex;
   flex-direction: column;
+}
+
+h1,
+h2,
+h3 {
+  color: var(--color-heading);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+h1 {
+  font-size: 1.25rem;
+}
+
+h2 {
+  font-size: 1.1rem;
+}
+
+a {
+  color: var(--brand);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+/* Form controls.
+   Both colour and background have to be set together: theming only the text
+   leaves the browser's default white field behind it, which disappears in
+   dark mode. */
+input,
+select,
+textarea,
+button {
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-background-soft);
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  padding: 0.4rem 0.55rem;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--color-border-hover);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Shared bits, used in more than one component. */
+
+.muted {
+  color: var(--color-text-dim);
+  font-size: 0.875rem;
+}
+
+.panel {
+  background: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+}
+
+.error {
+  color: var(--danger);
+  font-size: 0.875rem;
+}
+
+.field-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: 0.875rem;
+  color: var(--color-text-dim);
+}
+
+/* Screens that are a single narrow column: login, invitation acceptance. */
+.auth-form {
+  max-width: 22rem;
+  margin: 3rem auto;
+  padding: 0 1.5rem;
+}
+
+.auth-form form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 1rem 0;
+}
+
+.auth-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+/* Full-screen message states: unknown workspace, invalid invitation. */
+.notice {
+  margin-top: 4rem;
+  text-align: center;
+  padding: 0 1.5rem;
 }

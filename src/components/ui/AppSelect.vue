@@ -12,9 +12,9 @@ const model = defineModel<string | number>({ required: true })
 </script>
 
 <template>
-  <label class="flex flex-col gap-1">
-    <span class="muted">{{ label }}</span>
-    <select v-model="model" class="field">
+  <label class="field-label">
+    <span>{{ label }}</span>
+    <select v-model="model">
       <option v-for="option in options" :key="option.value" :value="option.value">
         {{ option.label }}
       </option>

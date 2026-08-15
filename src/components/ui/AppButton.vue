@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
- * Wraps the button utility clusters so templates don't repeat them. Two looks:
- * `primary` for the one action a screen is about, `plain` for everything else.
+ * Two looks: `primary` for the one action a screen is about, `plain` for
+ * everything else.
  */
 withDefaults(
   defineProps<{
@@ -14,16 +14,23 @@ withDefaults(
 </script>
 
 <template>
-  <button
-    :type="type"
-    :disabled="disabled"
-    class="rounded px-3 py-1.5 text-sm transition disabled:cursor-default disabled:opacity-50"
-    :class="
-      variant === 'primary'
-        ? 'bg-brand text-white hover:opacity-90'
-        : 'border border-line bg-surface-soft text-body hover:border-line-strong'
-    "
-  >
+  <button :type="type" :disabled="disabled" :class="variant">
     <slot />
   </button>
 </template>
+
+<style scoped>
+button {
+  font-size: 0.875rem;
+}
+
+.primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: white;
+}
+
+.primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+</style>

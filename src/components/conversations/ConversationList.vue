@@ -10,10 +10,10 @@ defineProps<{
 </script>
 
 <template>
-  <div class="overflow-y-auto">
-    <p v-if="loading" class="muted p-4">Loading…</p>
+  <div class="list">
+    <p v-if="loading" class="muted empty">Loading…</p>
 
-    <p v-else-if="conversations.length === 0" class="muted p-4">
+    <p v-else-if="conversations.length === 0" class="muted empty">
       Nothing here. Try widening the filters.
     </p>
 
@@ -26,3 +26,13 @@ defineProps<{
     />
   </div>
 </template>
+
+<style scoped>
+.list {
+  overflow-y: auto;
+}
+
+.empty {
+  padding: 1rem;
+}
+</style>

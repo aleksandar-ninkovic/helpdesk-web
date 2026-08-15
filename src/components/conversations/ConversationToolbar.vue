@@ -1,8 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
-import type { Conversation, ConversationPriority, ConversationStatus } from '@/types/helpdesk'
-import type { TenantUser } from '@/types/helpdesk'
+import type {
+  Conversation,
+  ConversationPriority,
+  ConversationStatus,
+  TenantUser,
+} from '@/types/helpdesk'
 
 const props = defineProps<{
   conversation: Conversation
@@ -57,9 +61,19 @@ const assignee = computed({
 </script>
 
 <template>
-  <div class="flex flex-wrap gap-3 border-b border-line p-3">
+  <div class="toolbar">
     <AppSelect v-model="status" label="Status" :options="statuses" />
     <AppSelect v-model="priority" label="Priority" :options="priorities" />
     <AppSelect v-model="assignee" label="Assignee" :options="assignees" />
   </div>
 </template>
+
+<style scoped>
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+</style>

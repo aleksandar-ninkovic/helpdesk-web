@@ -1,53 +1,88 @@
-/* color palette from <https://github.com/vuejs/theme> */
+/*
+ * Colour tokens and the theme switch.
+ *
+ * Three states, which is what a usable toggle needs: follow the operating
+ * system, force light, force dark. That's why the dark rules appear twice —
+ * once behind the media query for "no explicit choice", and once behind the
+ * attribute for "chose dark". A single media query can express the first but
+ * not the second, and an attribute alone loses the OS default.
+ *
+ * The attribute is set on <html> by src/stores/theme.ts.
+ */
+
 :root {
-  --vt-c-white: #ffffff;
-  --vt-c-white-soft: #f8f8f8;
-  --vt-c-white-mute: #f2f2f2;
+  --grey-0: #ffffff;
+  --grey-50: #f8f8f8;
+  --grey-100: #f2f2f2;
+  --grey-800: #282828;
+  --grey-900: #222222;
+  --grey-950: #181818;
 
-  --vt-c-black: #181818;
-  --vt-c-black-soft: #222222;
-  --vt-c-black-mute: #282828;
+  --ink: #2c3e50;
+  --ink-dim: rgba(60, 60, 60, 0.66);
+  --paper: rgba(235, 235, 235, 0.9);
+  --paper-dim: rgba(235, 235, 235, 0.6);
 
-  --vt-c-indigo: #2c3e50;
+  --line-light: rgba(60, 60, 60, 0.16);
+  --line-light-strong: rgba(60, 60, 60, 0.3);
+  --line-dark: rgba(84, 84, 84, 0.5);
+  --line-dark-strong: rgba(84, 84, 84, 0.75);
 
-  --vt-c-divider-light-1: rgba(60, 60, 60, 0.29);
-  --vt-c-divider-light-2: rgba(60, 60, 60, 0.12);
-  --vt-c-divider-dark-1: rgba(84, 84, 84, 0.65);
-  --vt-c-divider-dark-2: rgba(84, 84, 84, 0.48);
-
-  --vt-c-text-light-1: var(--vt-c-indigo);
-  --vt-c-text-light-2: rgba(60, 60, 60, 0.66);
-  --vt-c-text-dark-1: var(--vt-c-white);
-  --vt-c-text-dark-2: rgba(235, 235, 235, 0.64);
+  --brand: hsl(160 100% 33%);
+  --danger: hsl(343 78% 45%);
+  --warning: hsl(38 92% 40%);
 }
 
-/* semantic color variables for this project */
-:root {
-  --color-background: var(--vt-c-white);
-  --color-background-soft: var(--vt-c-white-soft);
-  --color-background-mute: var(--vt-c-white-mute);
+/* Light — the default, and what an explicit "light" choice pins. */
+:root,
+:root[data-theme='light'] {
+  --color-background: var(--grey-0);
+  --color-background-soft: var(--grey-50);
+  --color-background-mute: var(--grey-100);
 
-  --color-border: var(--vt-c-divider-light-2);
-  --color-border-hover: var(--vt-c-divider-light-1);
+  --color-border: var(--line-light);
+  --color-border-hover: var(--line-light-strong);
 
-  --color-heading: var(--vt-c-text-light-1);
-  --color-text: var(--vt-c-text-light-1);
-
-  --section-gap: 160px;
+  --color-heading: var(--ink);
+  --color-text: var(--ink);
+  --color-text-dim: var(--ink-dim);
 }
 
+/* Dark tokens, defined once and applied from the two rules below. */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --color-background: var(--vt-c-black);
-    --color-background-soft: var(--vt-c-black-soft);
-    --color-background-mute: var(--vt-c-black-mute);
+  :root:not([data-theme='light']) {
+    --color-background: var(--grey-950);
+    --color-background-soft: var(--grey-900);
+    --color-background-mute: var(--grey-800);
 
-    --color-border: var(--vt-c-divider-dark-2);
-    --color-border-hover: var(--vt-c-divider-dark-1);
+    --color-border: var(--line-dark);
+    --color-border-hover: var(--line-dark-strong);
 
-    --color-heading: var(--vt-c-text-dark-1);
-    --color-text: var(--vt-c-text-dark-2);
+    --color-heading: var(--paper);
+    --color-text: var(--paper-dim);
+    --color-text-dim: var(--paper-dim);
+
+    --brand: hsl(160 100% 40%);
+    --danger: hsl(343 78% 58%);
+    --warning: hsl(38 92% 55%);
   }
+}
+
+:root[data-theme='dark'] {
+  --color-background: var(--grey-950);
+  --color-background-soft: var(--grey-900);
+  --color-background-mute: var(--grey-800);
+
+  --color-border: var(--line-dark);
+  --color-border-hover: var(--line-dark-strong);
+
+  --color-heading: var(--paper);
+  --color-text: var(--paper-dim);
+  --color-text-dim: var(--paper-dim);
+
+  --brand: hsl(160 100% 40%);
+  --danger: hsl(343 78% 58%);
+  --warning: hsl(38 92% 55%);
 }
 
 *,
@@ -55,16 +90,12 @@
 *::after {
   box-sizing: border-box;
   margin: 0;
-  font-weight: normal;
 }
 
 body {
   min-height: 100vh;
   color: var(--color-text);
   background: var(--color-background);
-  transition:
-    color 0.5s,
-    background-color 0.5s;
   line-height: 1.6;
   font-family:
     Inter,
@@ -72,11 +103,6 @@ body {
     BlinkMacSystemFont,
     'Segoe UI',
     Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    'Fira Sans',
-    'Droid Sans',
     'Helvetica Neue',
     sans-serif;
   font-size: 15px;

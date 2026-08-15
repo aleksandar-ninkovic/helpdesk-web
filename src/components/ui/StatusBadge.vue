@@ -6,28 +6,42 @@ const props = defineProps<{
   priority?: ConversationPriority
 }>()
 
-/**
- * Colour carries meaning here, so the text is always shown too — a badge that
- * only differs by hue is unreadable to anyone who can't distinguish them.
- */
-const statusTone: Record<ConversationStatus, string> = {
-  open: 'bg-brand/15 text-brand',
-  pending: 'bg-amber-500/15 text-amber-600',
-  resolved: 'bg-sky-500/15 text-sky-600',
-  closed: 'bg-line-strong/20 opacity-70',
-}
-
-const priorityTone: Record<ConversationPriority, string> = {
-  low: 'opacity-60',
-  normal: 'opacity-70',
-  high: 'bg-orange-500/15 text-orange-600',
-  urgent: 'bg-danger/15 text-danger',
-}
-
+/** Colour is a hint; the text is always shown, so a badge is never colour-only. */
 const label = props.status ?? props.priority ?? ''
-const tone = props.status ? statusTone[props.status] : priorityTone[props.priority!]
 </script>
 
 <template>
-  <span class="rounded px-1.5 py-0.5 text-xs capitalize" :class="tone">{{ label }}</span>
+  <span class="badge" :class="label">{{ label }}</span>
 </template>
+
+<style scoped>
+.badge {
+  border-radius: 4px;
+  padding: 0.05rem 0.35rem;
+  font-size: 0.75rem;
+  text-transform: capitalize;
+  background: var(--color-background-mute);
+  color: var(--color-text-dim);
+}
+
+.open {
+  background: color-mix(in srgb, var(--brand) 18%, transparent);
+  color: var(--brand);
+}
+
+.pending,
+.high {
+  background: color-mix(in srgb, var(--warning) 20%, transparent);
+  color: var(--warning);
+}
+
+.urgent {
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  color: var(--danger);
+}
+
+.closed,
+.low {
+  opacity: 0.7;
+}
+</style>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import AppButton from '@/components/ui/AppButton.vue'
+import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useTenantStore } from '@/stores/tenant'
 
@@ -17,23 +18,21 @@ async function onLogout() {
 <template>
   <!-- A subdomain that maps to no tenant: don't render the app shell at all,
        since there's no API behind it to talk to. -->
-  <main v-if="tenant.unknown" class="p-10 text-center">
-    <h1 class="text-xl font-medium text-heading">Unknown workspace</h1>
+  <main v-if="tenant.unknown" class="notice">
+    <h1>Unknown workspace</h1>
     <p class="muted">There's no workspace at this address.</p>
   </main>
 
   <template v-else>
-    <header class="flex items-center gap-4 border-b border-line px-4 py-2">
-      <nav class="flex items-center gap-3">
-        <RouterLink v-if="auth.user" :to="{ name: 'conversations' }" class="text-sm">
-          Conversations
-        </RouterLink>
-        <RouterLink v-else-if="auth.initialized" :to="{ name: 'login' }" class="text-sm">
-          Log in
-        </RouterLink>
+    <header>
+      <nav>
+        <RouterLink v-if="auth.user" :to="{ name: 'conversations' }">Conversations</RouterLink>
+        <RouterLink v-else-if="auth.initialized" :to="{ name: 'login' }">Log in</RouterLink>
       </nav>
 
-      <span v-if="tenant.tenant" class="muted ml-auto">{{ tenant.tenant.name }}</span>
+      <span v-if="tenant.tenant" class="muted tenant">{{ tenant.tenant.name }}</span>
+
+      <ThemeToggle />
 
       <template v-if="auth.user">
         <span class="muted">{{ auth.user.name }}</span>
@@ -44,3 +43,24 @@ async function onLogout() {
     <RouterView />
   </template>
 </template>
+
+<style scoped>
+header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+nav {
+  display: flex;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+/* Pushes everything after it to the right-hand end of the bar. */
+.tenant {
+  margin-left: auto;
+}
+</style>

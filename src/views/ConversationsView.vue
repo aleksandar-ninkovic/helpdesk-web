@@ -58,11 +58,8 @@ async function send(body: string, visibility: MessageVisibility): Promise<void> 
 <template>
   <!-- Two panes side by side on a wide screen. On a narrow one the list is
        hidden as soon as a conversation is open, so the thread gets the room. -->
-  <div class="grid min-h-0 flex-1 md:grid-cols-[22rem_1fr]">
-    <section
-      class="flex min-h-0 flex-col border-r border-line"
-      :class="openId !== null ? 'hidden md:flex' : 'flex'"
-    >
+  <div class="screen">
+    <section class="pane list-pane" :class="{ hidden: openId !== null }">
       <ConversationFilters
         v-model="conversations.filters"
         :inboxes="lookups.inboxes"
@@ -75,13 +72,13 @@ async function send(body: string, visibility: MessageVisibility): Promise<void> 
       />
     </section>
 
-    <section class="flex min-h-0 flex-col">
-      <p v-if="openId === null" class="muted p-6">Pick a conversation on the left.</p>
+    <section class="pane">
+      <p v-if="openId === null" class="muted placeholder">Pick a conversation on the left.</p>
 
-      <p v-else-if="conversations.currentLoading" class="muted p-6">Loading…</p>
+      <p v-else-if="conversations.currentLoading" class="muted placeholder">Loading…</p>
 
-      <p v-else-if="conversations.current === null" class="muted p-6">
-        That conversation isn't available.
+      <p v-else-if="conversations.current === null" class="muted placeholder">
+        That conversation isn’t available.
       </p>
 
       <template v-else>
@@ -96,3 +93,39 @@ async function send(body: string, visibility: MessageVisibility): Promise<void> 
     </section>
   </div>
 </template>
+
+<style scoped>
+.screen {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+}
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.list-pane {
+  border-right: 1px solid var(--color-border);
+}
+
+.placeholder {
+  padding: 1.5rem;
+}
+
+@media (min-width: 48rem) {
+  .screen {
+    grid-template-columns: 22rem 1fr;
+  }
+}
+
+/* Below that width there is only room for one pane, so opening a conversation
+   replaces the list rather than squeezing beside it. */
+@media (max-width: 47.99rem) {
+  .list-pane.hidden {
+    display: none;
+  }
+}
+</style>

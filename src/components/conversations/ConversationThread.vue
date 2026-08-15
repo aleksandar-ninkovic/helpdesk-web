@@ -6,11 +6,9 @@ defineProps<{ conversation: Conversation }>()
 </script>
 
 <template>
-  <div class="flex flex-col gap-3 overflow-y-auto p-4">
+  <div class="thread">
     <header>
-      <h2 class="text-lg font-medium text-heading">
-        {{ conversation.subject ?? '(no subject)' }}
-      </h2>
+      <h2>{{ conversation.subject ?? '(no subject)' }}</h2>
       <p class="muted">
         {{ conversation.contact?.name ?? conversation.contact?.email }}
         <template v-if="conversation.inbox"> · {{ conversation.inbox.name }}</template>
@@ -24,3 +22,13 @@ defineProps<{ conversation: Conversation }>()
     />
   </div>
 </template>
+
+<style scoped>
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1rem;
+  overflow-y: auto;
+}
+</style>

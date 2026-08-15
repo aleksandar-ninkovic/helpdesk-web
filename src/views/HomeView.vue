@@ -8,26 +8,34 @@ const tenant = useTenantStore()
 </script>
 
 <template>
-  <main class="p-6">
+  <main class="home">
     <template v-if="auth.user">
-      <h1 class="text-xl font-medium text-heading">
+      <h1>
         {{ tenant.tenant?.name ?? 'Helpdesk' }}
       </h1>
-      <p class="mt-2">
+      <p>
         <RouterLink :to="{ name: 'conversations' }">Go to conversations</RouterLink>
       </p>
     </template>
 
     <template v-else-if="auth.initialized">
-      <h1 class="text-xl font-medium text-heading">
+      <h1>
         {{ tenant.tenant?.name ?? 'Helpdesk' }}
       </h1>
-      <p v-if="!tenant.tenant" class="muted mt-2">
+      <p v-if="!tenant.tenant" class="muted">
         No workspace selected — open a workspace subdomain to work within one.
       </p>
-      <p v-else class="mt-2">
-        <RouterLink :to="{ name: 'login' }">Log in</RouterLink> to continue.
-      </p>
+      <p v-else><RouterLink :to="{ name: 'login' }">Log in</RouterLink> to continue.</p>
     </template>
   </main>
 </template>
+
+<style scoped>
+.home {
+  padding: 1.5rem;
+}
+
+.home p {
+  margin-top: 0.5rem;
+}
+</style>

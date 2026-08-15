@@ -8,7 +8,7 @@ defineProps<{
   selected: boolean
 }>()
 
-/** Short relative-ish time; enough for a list, not worth a date library. */
+/** Short relative time; enough for a list, not worth a date library. */
 function when(iso: string | null): string {
   if (!iso) return ''
 
@@ -25,22 +25,22 @@ function when(iso: string | null): string {
 <template>
   <RouterLink
     :to="{ name: 'conversation', params: { id: conversation.id } }"
-    class="block border-b border-line px-4 py-3 no-underline transition"
-    :class="selected ? 'bg-surface-mute' : 'hover:bg-surface-soft'"
+    class="row"
+    :class="{ selected }"
   >
-    <div class="flex items-baseline justify-between gap-2">
-      <span class="truncate font-medium text-heading">
-        {{ conversation.subject ?? '(no subject)' }}
+    <div class="line">
+      <span class="subject">{{ conversation.subject ?? '(no subject)' }}</span>
+      <span class="muted when">{{ when(conversation.last_message_at) }}</span>
+    </div>
+
+    <div class="muted line">
+      <span class="subject">
+        {{ conversation.contact?.name ?? conversation.contact?.email ?? 'Unknown contact' }}
+        <template v-if="conversation.inbox"> · {{ conversation.inbox.name }}</template>
       </span>
-      <span class="muted shrink-0">{{ when(conversation.last_message_at) }}</span>
     </div>
 
-    <div class="muted truncate">
-      {{ conversation.contact?.name ?? conversation.contact?.email ?? 'Unknown contact' }}
-      <template v-if="conversation.inbox"> · {{ conversation.inbox.name }}</template>
-    </div>
-
-    <div class="mt-1 flex items-center gap-1">
+    <div class="badges">
       <StatusBadge :status="conversation.status" />
       <StatusBadge v-if="conversation.priority !== 'normal'" :priority="conversation.priority" />
       <span v-if="conversation.assignee?.name" class="muted">
@@ -49,3 +49,52 @@ function when(iso: string | null): string {
     </div>
   </RouterLink>
 </template>
+
+<style scoped>
+.row {
+  display: block;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+  color: inherit;
+  text-decoration: none;
+}
+
+.row:hover {
+  background: var(--color-background-soft);
+  text-decoration: none;
+}
+
+.row.selected {
+  background: var(--color-background-mute);
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* Long subjects and contact names must not push the timestamp off the row. */
+.subject {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-heading);
+}
+
+.muted .subject {
+  color: inherit;
+}
+
+.when {
+  flex-shrink: 0;
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.25rem;
+}
+</style>
