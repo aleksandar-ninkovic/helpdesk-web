@@ -135,3 +135,11 @@ button:disabled {
   text-align: center;
   padding: 0 1.5rem;
 }
+
+/* Admin pages are a readable column rather than the full-width two-pane
+   layout the conversation screen needs. */
+.admin-page {
+  max-width: 56rem;
+  padding: 1.5rem;
+  overflow-y: auto;
+}

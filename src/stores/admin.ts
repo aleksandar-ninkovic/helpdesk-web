@@ -1,0 +1,150 @@
+import { defineStore } from 'pinia'
+import { ref } from 'vue'
+import api from '@/lib/api'
+import { extractValidationErrors, type ValidationErrors } from '@/lib/validation'
+import type { Inbox, Invitation, TenantUser, UserRole } from '@/types/helpdesk'
+
+/**
+ * Everything the admin screens read and write.
+ *
+ * One store for three tabs, because they're one subject — the tenant's setup —
+ * and they refer to each other: staffing an inbox needs the people list, and
+ * inviting someone changes who can be staffed. Splitting them would mean three
+ * files that each import the other two.
+ *
+ * Every mutation returns a boolean rather than throwing, so a view can decide
+ * what to do without a try/catch of its own. Failures land in `errors`.
+ */
+export const useAdminStore = defineStore('admin', () => {
+  const people = ref<TenantUser[]>([])
+  const invitations = ref<Invitation[]>([])
+  const inboxes = ref<Inbox[]>([])
+
+  const loading = ref(false)
+  const errors = ref<ValidationErrors>({})
+
+  /** Includes deactivated people: this is the screen that has to show them. */
+  async function loadPeople(): Promise<void> {
+    const { data } = await api.get<{ data: TenantUser[] }>('/api/users', {
+      params: { include_deactivated: 1 },
+    })
+    people.value = data.data
+  }
+
+  async function loadInvitations(): Promise<void> {
+    const { data } = await api.get<{ data: Invitation[] }>('/api/invitations')
+    invitations.value = data.data
+  }
+
+  async function loadInboxes(): Promise<void> {
+    const { data } = await api.get<{ data: Inbox[] }>('/api/inboxes')
+    inboxes.value = data.data
+  }
+
+  /** The tabs share a store, and each one needs the people list. */
+  async function loadAll(): Promise<void> {
+    loading.value = true
+
+    try {
+      await Promise.all([loadPeople(), loadInvitations(), loadInboxes()])
+    } finally {
+      loading.value = false
+    }
+  }
+
+  /**
+   * Wraps a write so every caller reports failure the same way. The API
+   * refuses anything the authority rule forbids, so a 403 here is a real
+   * answer rather than a bug — the UI hides those actions, but hiding a
+   * button is not authorization.
+   */
+  async function attempt(action: () => Promise<void>): Promise<boolean> {
+    errors.value = {}
+
+    try {
+      await action()
+
+      return true
+    } catch (error) {
+      errors.value = extractValidationErrors(error) ?? {
+        general: ['That change was refused.'],
+      }
+
+      return false
+    }
+  }
+
+  function setRole(user: TenantUser, role: UserRole): Promise<boolean> {
+    return attempt(async () => {
+      await api.patch(`/api/users/${user.id}`, { role })
+      await loadPeople()
+    })
+  }
+
+  function setActive(user: TenantUser, active: boolean): Promise<boolean> {
+    return attempt(async () => {
+      await api.post(`/api/users/${user.id}/${active ? 'reactivate' : 'deactivate'}`)
+      await loadPeople()
+    })
+  }
+
+  function invite(email: string, role: UserRole): Promise<boolean> {
+    return attempt(async () => {
+      await api.post('/api/invitations', { email, role })
+      await loadInvitations()
+    })
+  }
+
+  function revokeInvitation(invitation: Invitation): Promise<boolean> {
+    return attempt(async () => {
+      await api.delete(`/api/invitations/${invitation.id}`)
+      await loadInvitations()
+    })
+  }
+
+  function createInbox(name: string, address: string): Promise<boolean> {
+    return attempt(async () => {
+      await api.post('/api/inboxes', { name, address })
+      await loadInboxes()
+    })
+  }
+
+  function setInboxMembers(inbox: Inbox, memberIds: number[]): Promise<boolean> {
+    return attempt(async () => {
+      await api.patch(`/api/inboxes/${inbox.id}`, { member_ids: memberIds })
+      await loadInboxes()
+    })
+  }
+
+  function deleteInbox(inbox: Inbox): Promise<boolean> {
+    return attempt(async () => {
+      await api.delete(`/api/inboxes/${inbox.id}`)
+      await loadInboxes()
+    })
+  }
+
+  /** Cleared on logout, so one admin's view can't outlive their session. */
+  function reset(): void {
+    people.value = []
+    invitations.value = []
+    inboxes.value = []
+    errors.value = {}
+  }
+
+  return {
+    people,
+    invitations,
+    inboxes,
+    loading,
+    errors,
+    loadAll,
+    setRole,
+    setActive,
+    invite,
+    revokeInvitation,
+    createInbox,
+    setInboxMembers,
+    deleteInbox,
+    reset,
+  }
+})

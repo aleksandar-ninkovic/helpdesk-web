@@ -21,6 +21,8 @@ export interface Inbox {
   name: string
   channel: string
   address: string
+  /** Only loaded by the admin screen; the conversation filter has no use for it. */
+  members?: Array<{ id: number; name: string }>
 }
 
 export interface Contact {
@@ -29,10 +31,26 @@ export interface Contact {
   email: string
 }
 
+/** Matches App\Enums\UserRole. */
+export type UserRole = 'owner' | 'admin' | 'agent' | 'platform_admin'
+
 export interface TenantUser {
   id: number
   name: string
-  role: string
+  /** Absent from the assignee picker's payload, present on the admin screen. */
+  email?: string
+  role: UserRole
+  /** Non-null means they can no longer sign in, but keep their name on history. */
+  deactivated_at?: string | null
+}
+
+export interface Invitation {
+  id: number
+  email: string
+  role: UserRole
+  expires_at: string
+  accepted_at: string | null
+  invited_by?: { id: number | null; name: string | null }
 }
 
 export interface MessageAuthor {

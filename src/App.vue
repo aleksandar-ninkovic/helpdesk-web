@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import AppButton from '@/components/ui/AppButton.vue'
 import ThemeToggle from '@/components/ui/ThemeToggle.vue'
@@ -8,6 +9,9 @@ import { useTenantStore } from '@/stores/tenant'
 const router = useRouter()
 const auth = useAuthStore()
 const tenant = useTenantStore()
+
+// Presentation only — every admin endpoint enforces its own policy.
+const canAdminister = computed(() => auth.user?.role === 'owner' || auth.user?.role === 'admin')
 
 async function onLogout() {
   await auth.logout()
@@ -27,6 +31,7 @@ async function onLogout() {
     <header>
       <nav>
         <RouterLink v-if="auth.user" :to="{ name: 'conversations' }">Conversations</RouterLink>
+        <RouterLink v-if="canAdminister" :to="{ name: 'admin.people' }">Admin</RouterLink>
         <RouterLink v-else-if="auth.initialized" :to="{ name: 'login' }">Log in</RouterLink>
       </nav>
 

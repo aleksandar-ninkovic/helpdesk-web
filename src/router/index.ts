@@ -31,6 +31,27 @@ const router = createRouter({
       component: () => import('../views/ConversationsView.vue'),
       meta: { requiresAuth: true },
     },
+    // Admin area. Three full pages rather than nested router views: the
+    // sub-nav is one shared component, and a flat list is easier to follow
+    // than a layout route with children.
+    {
+      path: '/admin/people',
+      name: 'admin.people',
+      component: () => import('../views/admin/PeopleView.vue'),
+      meta: { requiresAuth: true, requiresFullAccess: true },
+    },
+    {
+      path: '/admin/invitations',
+      name: 'admin.invitations',
+      component: () => import('../views/admin/InvitationsView.vue'),
+      meta: { requiresAuth: true, requiresFullAccess: true },
+    },
+    {
+      path: '/admin/inboxes',
+      name: 'admin.inboxes',
+      component: () => import('../views/admin/InboxesView.vue'),
+      meta: { requiresAuth: true, requiresFullAccess: true },
+    },
     {
       // The token is the credential; the view resolves it before showing
       // anything.
@@ -65,6 +86,14 @@ router.beforeEach(async (to) => {
   // that can only fill itself with 401s.
   if (to.meta.requiresAuth && !auth.user) {
     return { name: 'login' }
+  }
+
+  // Same again for the admin area: every endpoint behind it enforces its own
+  // policy, so this only avoids showing an agent a screen of refusals.
+  const fullAccess = auth.user?.role === 'owner' || auth.user?.role === 'admin'
+
+  if (to.meta.requiresFullAccess && !fullAccess) {
+    return { name: 'conversations' }
   }
 })
 

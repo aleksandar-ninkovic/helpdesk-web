@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import api, { ensureCsrfCookie } from '@/lib/api'
+import type { UserRole } from '@/types/helpdesk'
+import { useAdminStore } from '@/stores/admin'
 import { useConversationsStore } from '@/stores/conversations'
 import { useLookupsStore } from '@/stores/lookups'
 
@@ -8,6 +10,8 @@ export interface User {
   id: number
   name: string
   email: string
+  /** Already returned by /api/user; needed to decide who sees the admin area. */
+  role: UserRole
 }
 
 export const useAuthStore = defineStore('auth', () => {
@@ -62,6 +66,7 @@ export const useAuthStore = defineStore('auth', () => {
     // so whatever the previous user loaded would still be sitting there for
     // the next one. That leaked another user's inbox names into the filter
     // dropdown once already.
+    useAdminStore().reset()
     useConversationsStore().reset()
     useLookupsStore().reset()
   }
