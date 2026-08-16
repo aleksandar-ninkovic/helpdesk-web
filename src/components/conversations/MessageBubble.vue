@@ -1,10 +1,16 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import type { Message } from '@/types/helpdesk'
 
 const props = defineProps<{ message: Message }>()
 
 const isNote = props.message.visibility === 'internal'
 const fromContact = props.message.author?.kind === 'contact'
+
+// Collapsed rather than discarded: the trimming is a guess, so the quoted text
+// stays one click away in case the guess was wrong and something the customer
+// wrote ended up in there.
+const showQuoted = ref(false)
 </script>
 
 <template>
@@ -18,6 +24,19 @@ const fromContact = props.message.author?.kind === 'contact'
     </header>
 
     <p class="body">{{ message.body_text }}</p>
+
+    <template v-if="message.body_quoted">
+      <button
+        type="button"
+        class="quoted-toggle"
+        :aria-expanded="showQuoted"
+        @click="showQuoted = !showQuoted"
+      >
+        {{ showQuoted ? 'Hide quoted text' : 'Show quoted text' }}
+      </button>
+
+      <p v-if="showQuoted" class="body quoted">{{ message.body_quoted }}</p>
+    </template>
   </article>
 </template>
 
@@ -63,5 +82,32 @@ header {
 
 .body {
   white-space: pre-wrap;
+}
+
+/* Deliberately understated: it's a way out of a wrong guess, not an action
+   anyone should be drawn towards. */
+.quoted-toggle {
+  margin-top: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.8125rem;
+  color: var(--color-text-dim);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.quoted-toggle:hover {
+  color: var(--color-heading);
+}
+
+/* Set back from the reply so it reads as the older message it is. */
+.quoted {
+  margin-top: 0.5rem;
+  padding-left: 0.7rem;
+  border-left: 2px solid var(--color-border);
+  color: var(--color-text-dim);
+  font-size: 0.9375rem;
 }
 </style>

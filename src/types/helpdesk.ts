@@ -62,7 +62,10 @@ export interface MessageAuthor {
 export interface Message {
   id: number
   visibility: MessageVisibility
+  /** What the person actually wrote, with any quoted thread split off. */
   body_text: string
+  /** The thread quoted underneath, or null when there was none. */
+  body_quoted: string | null
   body_html: string | null
   author?: MessageAuthor
   created_at: string
