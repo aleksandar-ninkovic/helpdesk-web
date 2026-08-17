@@ -40,6 +40,10 @@ function when(iso: string | null): string {
       </span>
     </div>
 
+    <!-- Only on search results. The API escapes the message text and adds the
+         <mark> itself, so this cannot render markup a sender wrote. -->
+    <p v-if="conversation.search_snippet" class="snippet" v-html="conversation.search_snippet" />
+
     <div class="badges">
       <StatusBadge :status="conversation.status" />
       <StatusBadge v-if="conversation.priority !== 'normal'" :priority="conversation.priority" />
@@ -51,6 +55,25 @@ function when(iso: string | null): string {
 </template>
 
 <style scoped>
+.snippet {
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+  color: var(--color-text-dim);
+  /* One line: the row is a scannable index, not a preview pane. */
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Deep, because the <mark> arrives through v-html and so carries no scope
+   attribute of its own. */
+.snippet :deep(mark) {
+  background: color-mix(in srgb, var(--brand) 28%, transparent);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 0.1rem;
+}
+
 .row {
   display: block;
   padding: 0.7rem 1rem;

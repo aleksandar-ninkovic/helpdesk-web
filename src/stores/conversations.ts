@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import api from '@/lib/api'
 import { extractValidationErrors, type ValidationErrors } from '@/lib/validation'
 import type {
@@ -35,6 +35,14 @@ export const useConversationsStore = defineStore('conversations', () => {
   const currentLoading = ref(false)
 
   const filters = ref<ConversationFilters>({ inbox_id: '', status: '', assignee_id: '' })
+
+  /*
+   * Search is a different mode rather than another filter. It comes from a
+   * different endpoint, is ranked by relevance instead of recency, and the
+   * filters don't apply to it — so treating it as a fourth filter would mean
+   * pretending the two lists are the same thing when they aren't.
+   */
+  const query = ref('')
   const errors = ref<ValidationErrors>({})
 
   /** Drops empty values so we don't send `?status=` and filter on nothing. */
@@ -50,17 +58,33 @@ export const useConversationsStore = defineStore('conversations', () => {
     return params
   }
 
+  /** Below this the API rejects the query, so there's no point asking. */
+  const MIN_QUERY = 2
+
+  const searching = computed(() => query.value.trim().length >= MIN_QUERY)
+
   async function loadList(): Promise<void> {
     listLoading.value = true
 
     try {
-      const { data } = await api.get<Paginated<Conversation>>('/api/conversations', {
-        params: activeFilters(),
-      })
+      const { data } = searching.value
+        ? await api.get<Paginated<Conversation>>('/api/conversations/search', {
+            params: { q: query.value.trim() },
+          })
+        : await api.get<Paginated<Conversation>>('/api/conversations', {
+            params: activeFilters(),
+          })
+
       list.value = data.data
     } finally {
       listLoading.value = false
     }
+  }
+
+  /** Leaves search mode and restores the filtered list. */
+  async function clearSearch(): Promise<void> {
+    query.value = ''
+    await loadList()
   }
 
   async function open(id: number): Promise<void> {
@@ -164,6 +188,9 @@ export const useConversationsStore = defineStore('conversations', () => {
     list.value = []
     current.value = null
     filters.value = { inbox_id: '', status: '', assignee_id: '' }
+    // Cleared with everything else: reset() runs on logout, and a search term
+    // left behind would show the next person what the last one was looking for.
+    query.value = ''
     errors.value = {}
   }
 
@@ -173,8 +200,11 @@ export const useConversationsStore = defineStore('conversations', () => {
     current,
     currentLoading,
     filters,
+    query,
+    searching,
     errors,
     loadList,
+    clearSearch,
     open,
     close,
     reply,

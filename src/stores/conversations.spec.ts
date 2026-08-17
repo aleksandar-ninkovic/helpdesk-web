@@ -156,4 +156,63 @@ describe('conversations store', () => {
     expect(store.current?.status).toBe('resolved')
     expect(store.current?.messages).toHaveLength(1)
   })
+
+  describe('search', () => {
+    it('uses the search endpoint once the query is long enough', async () => {
+      const store = useConversationsStore()
+      api.get.mockResolvedValue({ data: { data: [conversation] } })
+
+      store.query = 'password'
+      await store.loadList()
+
+      expect(api.get).toHaveBeenCalledWith('/api/conversations/search', {
+        params: { q: 'password' },
+      })
+    })
+
+    it('stays on the filtered list for a query that is too short', async () => {
+      const store = useConversationsStore()
+      api.get.mockResolvedValue({ data: { data: [] } })
+
+      // The API rejects anything under two characters, so asking would only
+      // buy a 422.
+      store.query = 'p'
+      await store.loadList()
+
+      expect(api.get).toHaveBeenCalledWith('/api/conversations', expect.anything())
+    })
+
+    it('trims the query, so trailing spaces do not start a search', async () => {
+      const store = useConversationsStore()
+      api.get.mockResolvedValue({ data: { data: [] } })
+
+      store.query = '   '
+      await store.loadList()
+
+      expect(store.searching).toBe(false)
+      expect(api.get).toHaveBeenCalledWith('/api/conversations', expect.anything())
+    })
+
+    it('clearing search returns to the filtered list', async () => {
+      const store = useConversationsStore()
+      api.get.mockResolvedValue({ data: { data: [] } })
+
+      store.query = 'password'
+      await store.clearSearch()
+
+      expect(store.query).toBe('')
+      expect(api.get).toHaveBeenLastCalledWith('/api/conversations', expect.anything())
+    })
+
+    it('reset clears the query too', () => {
+      const store = useConversationsStore()
+
+      // reset() runs on logout. A search term surviving it would show the next
+      // person what the last one was looking for.
+      store.query = 'password'
+      store.reset()
+
+      expect(store.query).toBe('')
+    })
+  })
 })

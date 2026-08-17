@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import ConversationFilters from '@/components/conversations/ConversationFilters.vue'
+import ConversationSearchBar from '@/components/conversations/ConversationSearchBar.vue'
 import ConversationList from '@/components/conversations/ConversationList.vue'
 import ConversationThread from '@/components/conversations/ConversationThread.vue'
 import ConversationToolbar from '@/components/conversations/ConversationToolbar.vue'
@@ -60,7 +61,17 @@ async function send(body: string, visibility: MessageVisibility): Promise<void> 
        hidden as soon as a conversation is open, so the thread gets the room. -->
   <div class="screen">
     <section class="pane list-pane" :class="{ hidden: openId !== null }">
+      <ConversationSearchBar
+        v-model="conversations.query"
+        @search="conversations.loadList()"
+        @clear="conversations.clearSearch()"
+      />
+
+      <!-- Hidden while searching: results are ranked by relevance across the
+           whole tenant, so leaving the filters visible would suggest they
+           narrow them when they don't. -->
       <ConversationFilters
+        v-if="!conversations.searching"
         v-model="conversations.filters"
         :inboxes="lookups.inboxes"
         :users="lookups.users"

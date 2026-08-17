@@ -83,6 +83,11 @@ export interface Conversation {
   assignee?: { id: number | null; name: string | null }
   /** Only present on the detail endpoint, not in the list. */
   messages?: Message[]
+  /**
+   * Only present on search results. Contains <mark> around the matched terms
+   * and is escaped by the API, so it is safe to render as HTML.
+   */
+  search_snippet?: string | null
 }
 
 /** What GET /api/conversations returns — a paginated resource collection. */
