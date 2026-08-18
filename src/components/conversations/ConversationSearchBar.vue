@@ -45,22 +45,41 @@ function clear(): void {
 
 <template>
   <div class="search">
-    <input
-      v-model="local"
-      type="search"
-      class="input"
-      placeholder="Search conversations…"
-      aria-label="Search conversations"
-    />
+    <!-- The padding lives on the outer element so the field lines up with the
+         filter selects below; the inner one is what the clear button is
+         positioned against. -->
+    <div class="field">
+      <input
+        v-model="local"
+        type="search"
+        class="input"
+        placeholder="Search conversations…"
+        aria-label="Search conversations"
+      />
 
-    <button v-if="local !== ''" type="button" class="clear" aria-label="Clear search" @click="clear">
-      ×
-    </button>
+      <button
+        v-if="local !== ''"
+        type="button"
+        class="clear"
+        aria-label="Clear search"
+        @click="clear"
+      >
+        ×
+      </button>
+    </div>
   </div>
 </template>
 
 <style scoped>
+/* Matches ConversationFilters, which carries its own padding because the pane
+   has none. Without it the field sits flush to both pane edges — clipped on
+   the left, and under the pane's right border on the other side. */
 .search {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.field {
   position: relative;
   display: flex;
 }
@@ -68,6 +87,17 @@ function clear(): void {
 .input {
   width: 100%;
   padding-right: 2rem;
+}
+
+/* The browser draws its own clear button inside a search field, which appears
+   on hover and behaves differently from ours — a second × with a different
+   look and no pointer cursor. Ours is always visible and matches the rest of
+   the UI, so the native one goes. type="search" is kept for the semantics and
+   for Escape-to-clear. */
+.input::-webkit-search-cancel-button,
+.input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
 }
 
 /* Overlaid rather than beside the field, so the row doesn't reflow when the
