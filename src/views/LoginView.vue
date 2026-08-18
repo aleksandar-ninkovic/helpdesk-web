@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { extractValidationErrors, type ValidationErrors } from '@/lib/validation'
 
 const router = useRouter()
+const route = useRoute()
 const auth = useAuthStore()
 
 const email = ref('')
@@ -18,7 +19,19 @@ async function onSubmit() {
 
   try {
     await auth.login(email.value, password.value)
-    router.push({ name: 'home' })
+
+    // Set when a session expired mid-visit, so logging back in returns to
+    // whatever was on screen rather than the top of the app. Only ever a path
+    // within this app — it comes from our own router, never from user input.
+    const redirect = route.query.redirect
+
+    // The second test is not redundant: "//evil.example" starts with a slash
+    // and is a protocol-relative URL, so it would leave the site entirely.
+    if (typeof redirect === 'string' && redirect.startsWith('/') && !redirect.startsWith('//')) {
+      router.push(redirect)
+    } else {
+      router.push({ name: 'home' })
+    }
   } catch (error) {
     errors.value = extractValidationErrors(error) ?? { email: ['Unable to log in.'] }
   } finally {

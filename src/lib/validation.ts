@@ -20,3 +20,14 @@ export function extractValidationErrors(error: unknown): ValidationErrors | null
 
   return null
 }
+
+/**
+ * Whether a failed request means "your session ended" rather than "you may not
+ * have this".
+ *
+ * Kept beside the validation helper for the same reason: it describes how the
+ * API reports things, so any store can use it without importing another store.
+ */
+export function isUnauthenticated(error: unknown): boolean {
+  return isAxiosError(error) && error.response?.status === 401
+}

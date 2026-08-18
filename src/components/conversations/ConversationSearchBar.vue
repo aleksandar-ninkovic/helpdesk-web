@@ -89,6 +89,16 @@ function clear(): void {
   padding-right: 2rem;
 }
 
+/* The global focus ring sits *outside* the control (2px outline, 1px offset).
+   That's fine for the selects below, which are narrower than their grid cell,
+   but this is the only full-width field in the app — it spans the whole pane,
+   so anything painted outward has nowhere to go and crosses into the thread
+   pane. Drawing the ring inward instead keeps it just as visible and makes
+   overflow impossible rather than merely unlikely. */
+.input:focus-visible {
+  outline-offset: -1px;
+}
+
 /* The browser draws its own clear button inside a search field, which appears
    on hover and behaves differently from ours — a second × with a different
    look and no pointer cursor. Ours is always visible and matches the rest of

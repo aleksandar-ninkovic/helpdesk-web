@@ -1,7 +1,11 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import api from '@/lib/api'
-import { extractValidationErrors, type ValidationErrors } from '@/lib/validation'
+import {
+  extractValidationErrors,
+  isUnauthenticated,
+  type ValidationErrors,
+} from '@/lib/validation'
 import type {
   Conversation,
   ConversationPriority,
@@ -94,10 +98,17 @@ export const useConversationsStore = defineStore('conversations', () => {
     try {
       const { data } = await api.get<{ data: Conversation }>(`/api/conversations/${id}`)
       current.value = data.data
-    } catch {
+    } catch (error) {
       // A conversation in an inbox you can't reach answers 403, and one from
       // another tenant 404. Both mean the same thing to the UI: not yours.
-      current.value = null
+      //
+      // A 401 does not. It means the session ended, and the interceptor is
+      // already sending the user to log in again — showing "isn't available"
+      // underneath that would blame the conversation for an expired login,
+      // which is exactly how this read before.
+      if (!isUnauthenticated(error)) {
+        current.value = null
+      }
     } finally {
       currentLoading.value = false
     }

@@ -58,18 +58,32 @@ export const useAuthStore = defineStore('auth', () => {
     await fetchUser()
   }
 
-  async function logout(): Promise<void> {
-    await api.post('/api/logout')
+  /**
+   * Drops every trace of the current user from the client.
+   *
+   * Pinia stores outlive a logout — they're module state, not page state — so
+   * whatever the previous user loaded would still be sitting there for the
+   * next one. That leaked another user's inbox names into the filter dropdown
+   * once already.
+   *
+   * Separate from logout() because a session can also end without anyone
+   * choosing it: expiry gets here through the 401 handler, and it must clear
+   * exactly the same things. Two code paths clearing "most" of the same state
+   * is how the leak above happens again.
+   */
+  function forgetSession(): void {
     user.value = null
 
-    // Pinia stores outlive a logout — they're module state, not page state —
-    // so whatever the previous user loaded would still be sitting there for
-    // the next one. That leaked another user's inbox names into the filter
-    // dropdown once already.
     useAdminStore().reset()
     useConversationsStore().reset()
     useLookupsStore().reset()
   }
 
-  return { user, initialized, fetchUser, login, acceptInvitation, logout }
+  async function logout(): Promise<void> {
+    await api.post('/api/logout')
+
+    forgetSession()
+  }
+
+  return { user, initialized, fetchUser, login, acceptInvitation, logout, forgetSession }
 })

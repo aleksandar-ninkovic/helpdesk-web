@@ -22,6 +22,11 @@ const api = (await import('@/lib/api')).default as unknown as {
   patch: ReturnType<typeof vi.fn>
 }
 
+/** An axios-shaped response failure at whatever status. */
+function httpError(status: number) {
+  return { isAxiosError: true, response: { status, data: {} } }
+}
+
 /** An axios-shaped 422, which is what Laravel sends for validation failures. */
 function validationError(errors: Record<string, string[]>) {
   return {
@@ -213,6 +218,32 @@ describe('conversations store', () => {
       store.reset()
 
       expect(store.query).toBe('')
+    })
+  })
+
+  describe('expired sessions', () => {
+    it('does not blame the conversation when the session has ended', async () => {
+      const store = useConversationsStore()
+      store.current = { ...conversation }
+
+      api.get.mockRejectedValue(httpError(401))
+      await store.open(7)
+
+      // A 401 means "log in again", which the interceptor is already acting
+      // on. Clearing here as well would render "that conversation isn't
+      // available" underneath the redirect, blaming the record for an expired
+      // login — which is how this read before.
+      expect(store.current).not.toBeNull()
+    })
+
+    it('still clears the pane when the conversation really is not yours', async () => {
+      const store = useConversationsStore()
+      store.current = { ...conversation }
+
+      api.get.mockRejectedValue(httpError(403))
+      await store.open(7)
+
+      expect(store.current).toBeNull()
     })
   })
 })
