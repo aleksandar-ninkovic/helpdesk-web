@@ -246,4 +246,38 @@ describe('conversations store', () => {
       expect(store.current).toBeNull()
     })
   })
+
+  describe('replying with files', () => {
+    it('sends multipart, with the files under attachments[]', async () => {
+      const store = useConversationsStore()
+      store.current = { ...conversation, messages: [] }
+
+      api.post.mockResolvedValue({ data: { data: { id: 9, created_at: 'now' } } })
+
+      const file = new File(['bytes'], 'contract.pdf', { type: 'application/pdf' })
+      await store.reply('signed copy attached', 'public', [file])
+
+      const [, body] = api.post.mock.calls[0]
+
+      expect(body).toBeInstanceOf(FormData)
+      expect((body as FormData).getAll('attachments[]')).toHaveLength(1)
+      expect((body as FormData).get('body')).toBe('signed copy attached')
+    })
+
+    it('still sends multipart when there are no files', async () => {
+      const store = useConversationsStore()
+      store.current = { ...conversation, messages: [] }
+
+      api.post.mockResolvedValue({ data: { data: { id: 9, created_at: 'now' } } })
+
+      await store.reply('no files here', 'public')
+
+      // One request shape either way: two would mean two code paths on both
+      // sides of the wire, differing only in something easy to get wrong.
+      const [, body] = api.post.mock.calls[0]
+
+      expect(body).toBeInstanceOf(FormData)
+      expect((body as FormData).getAll('attachments[]')).toHaveLength(0)
+    })
+  })
 })

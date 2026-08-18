@@ -43,8 +43,12 @@ watch(
 // field by field rather than wholesale.
 watch(() => conversations.filters, conversations.loadList, { deep: true })
 
-async function send(body: string, visibility: MessageVisibility): Promise<void> {
-  const posted = await conversations.reply(body, visibility)
+async function send(
+  body: string,
+  visibility: MessageVisibility,
+  files: File[],
+): Promise<void> {
+  const posted = await conversations.reply(body, visibility, files)
 
   // Only clear the box if it actually sent; otherwise the text stays put and
   // the error is shown beneath it.

@@ -123,7 +123,11 @@ export const useConversationsStore = defineStore('conversations', () => {
    * Appends to the open thread rather than refetching it, so the reply shows
    * up immediately and the scroll position survives.
    */
-  async function reply(body: string, visibility: MessageVisibility): Promise<boolean> {
+  async function reply(
+    body: string,
+    visibility: MessageVisibility,
+    files: File[] = [],
+  ): Promise<boolean> {
     if (current.value === null) {
       return false
     }
@@ -131,9 +135,20 @@ export const useConversationsStore = defineStore('conversations', () => {
     errors.value = {}
 
     try {
+      /*
+       * Multipart always, not only when files are present. One request shape
+       * means one code path on both sides, and the API stores attachments
+       * before announcing the message — so sending them separately would
+       * reopen the ordering problem that guarantee exists to close.
+       */
+      const form = new FormData()
+      form.append('body', body)
+      form.append('visibility', visibility)
+      files.forEach((file) => form.append('attachments[]', file))
+
       const { data } = await api.post<{ data: Message }>(
         `/api/conversations/${current.value.id}/messages`,
-        { body, visibility },
+        form,
       )
 
       current.value.messages = [...(current.value.messages ?? []), data.data]
