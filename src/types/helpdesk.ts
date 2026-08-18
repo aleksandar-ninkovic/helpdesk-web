@@ -42,6 +42,8 @@ export interface TenantUser {
   role: UserRole
   /** Non-null means they can no longer sign in, but keep their name on history. */
   deactivated_at?: string | null
+  /** Maintained to a five-minute window, so treat it as "recently", not exact. */
+  last_seen_at?: string | null
 }
 
 export interface Invitation {

@@ -12,6 +12,24 @@ const auth = useAuthStore()
 
 onMounted(admin.loadAll)
 
+/**
+ * Coarse on purpose. The column it reads is maintained to a five-minute
+ * window, so anything more precise than this would be claiming accuracy the
+ * data doesn't have — and a seat's usefulness is a question about weeks, not
+ * seconds.
+ */
+function lastSeen(iso: string | null | undefined): string {
+  if (!iso) return 'never'
+
+  const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)
+
+  if (days < 1) return 'today'
+  if (days === 1) return 'yesterday'
+  if (days < 30) return `${days} days ago`
+
+  return 'over a month ago'
+}
+
 const roleOptions = [
   { value: 'agent', label: 'Agent' },
   { value: 'admin', label: 'Admin' },
@@ -57,6 +75,7 @@ function onRoleChange(user: TenantUser, role: string | number) {
             <th>Name</th>
             <th>Email</th>
             <th>Role</th>
+            <th>Last seen</th>
             <th></th>
           </tr>
         </thead>
@@ -81,6 +100,7 @@ function onRoleChange(user: TenantUser, role: string | number) {
               />
               <span v-else class="role">{{ person.role }}</span>
             </td>
+            <td class="muted">{{ lastSeen(person.last_seen_at) }}</td>
             <td>
               <AppButton
                 v-if="mayManage(person)"
