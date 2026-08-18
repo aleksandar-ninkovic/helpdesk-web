@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import { API_URL } from '@/lib/api'
 import type { Message } from '@/types/helpdesk'
 
 const props = defineProps<{ message: Message }>()
@@ -11,6 +12,24 @@ const fromContact = props.message.author?.kind === 'contact'
 // stays one click away in case the guess was wrong and something the customer
 // wrote ended up in there.
 const showQuoted = ref(false)
+
+/*
+ * A plain link rather than a fetch: the file is streamed by the API behind the
+ * same session cookie, so letting the browser navigate to it gets a real
+ * download — with a progress indicator and no need to hold the bytes in
+ * memory first.
+ */
+function downloadUrl(id: number): string {
+  return `${API_URL}/api/attachments/${id}`
+}
+
+/** Rough on purpose; a row needs a sense of size, not an exact figure. */
+function fileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
+}
 </script>
 
 <template>
@@ -24,6 +43,15 @@ const showQuoted = ref(false)
     </header>
 
     <p class="body">{{ message.body_text }}</p>
+
+    <ul v-if="message.attachments?.length" class="attachments">
+      <li v-for="file in message.attachments" :key="file.id">
+        <a :href="downloadUrl(file.id)" class="attachment" download>
+          {{ file.filename }}
+          <span class="muted">{{ fileSize(file.size_bytes) }}</span>
+        </a>
+      </li>
+    </ul>
 
     <template v-if="message.body_quoted">
       <button
@@ -82,6 +110,35 @@ header {
 
 .body {
   white-space: pre-wrap;
+}
+
+.attachments {
+  margin: 0.5rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.attachment {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: baseline;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 4px;
+  font-size: 0.8125rem;
+  color: inherit;
+  text-decoration: none;
+  /* Long filenames are common and must not push the bubble wider than the
+     pane, so they wrap rather than stretch the row. */
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.attachment:hover {
+  border-color: var(--color-border-hover);
 }
 
 /* Deliberately understated: it's a way out of a wrong guess, not an action

@@ -61,6 +61,13 @@ export interface MessageAuthor {
   name: string
 }
 
+export interface Attachment {
+  id: number
+  filename: string
+  mime_type: string | null
+  size_bytes: number
+}
+
 export interface Message {
   id: number
   visibility: MessageVisibility
@@ -69,6 +76,8 @@ export interface Message {
   /** The thread quoted underneath, or null when there was none. */
   body_quoted: string | null
   body_html: string | null
+  /** Excludes inline images, which are part of the body rather than files. */
+  attachments?: Attachment[]
   author?: MessageAuthor
   created_at: string
 }
