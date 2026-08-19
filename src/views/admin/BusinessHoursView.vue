@@ -83,77 +83,81 @@ const intervalError = computed(
 </script>
 
 <template>
-  <main class="admin">
+  <div>
     <AdminNav />
 
-    <h1>{{ $t('admin.businessHours.title') }}</h1>
+    <!-- The shared admin-page wrapper carries the padding and max width for
+         every screen in this section. AdminNav sits outside it, with its own,
+         which is why the two can't share a container. -->
+    <main class="admin-page">
+      <h1>{{ $t('admin.businessHours.title') }}</h1>
 
-    <p v-if="admin.schedule" class="muted status">
-      {{
-        admin.schedule.open_now
-          ? $t('admin.businessHours.openNow')
-          : $t('admin.businessHours.closedNow')
-      }}
-    </p>
+      <p v-if="admin.schedule" class="muted status">
+        {{
+          admin.schedule.open_now
+            ? $t('admin.businessHours.openNow')
+            : $t('admin.businessHours.closedNow')
+        }}
+      </p>
 
-    <label class="timezone">
-      {{ $t('admin.businessHours.timezone') }}
-      <select v-model="timezone" @change="saved = false">
-        <option v-for="zone in timezones" :key="zone" :value="zone">{{ zone }}</option>
-      </select>
-    </label>
+      <label class="timezone">
+        {{ $t('admin.businessHours.timezone') }}
+        <select v-model="timezone" @change="saved = false">
+          <option v-for="zone in timezones" :key="zone" :value="zone">{{ zone }}</option>
+        </select>
+      </label>
 
-    <p class="muted hint">{{ $t('admin.businessHours.timezoneHint') }}</p>
+      <p class="muted hint">{{ $t('admin.businessHours.timezoneHint') }}</p>
 
-    <ul class="days">
-      <li v-for="day in days" :key="day.day">
-        <div class="day-name">{{ day.label }}</div>
+      <ul class="days">
+        <li v-for="day in days" :key="day.day">
+          <div class="day-name">{{ day.label }}</div>
 
-        <div class="intervals">
-          <p v-if="day.intervals.length === 0" class="muted closed">
-            {{ $t('admin.businessHours.closed') }}
-          </p>
+          <div class="intervals">
+            <p v-if="day.intervals.length === 0" class="muted closed">
+              {{ $t('admin.businessHours.closed') }}
+            </p>
 
-          <div v-for="(interval, index) in day.intervals" :key="index" class="interval">
-            <input v-model="interval.opens_at" type="time" @change="saved = false" />
-            <span class="muted">–</span>
-            <input v-model="interval.closes_at" type="time" @change="saved = false" />
-            <button
-              type="button"
-              class="remove"
-              :aria-label="$t('common.remove')"
-              @click="removeInterval(interval)"
-            >
-              ×
+            <div v-for="(interval, index) in day.intervals" :key="index" class="interval">
+              <input v-model="interval.opens_at" type="time" @change="saved = false" />
+              <span class="muted">–</span>
+              <input v-model="interval.closes_at" type="time" @change="saved = false" />
+              <button
+                type="button"
+                class="remove"
+                :aria-label="$t('common.remove')"
+                @click="removeInterval(interval)"
+              >
+                ×
+              </button>
+            </div>
+
+            <button type="button" class="add" @click="addInterval(day.day)">
+              {{ $t('admin.businessHours.addInterval') }}
             </button>
           </div>
+        </li>
+      </ul>
 
-          <button type="button" class="add" @click="addInterval(day.day)">
-            {{ $t('admin.businessHours.addInterval') }}
-          </button>
-        </div>
-      </li>
-    </ul>
+      <p v-if="intervalError" class="error">{{ intervalError }}</p>
+      <p v-if="admin.errors.timezone" class="error">{{ admin.errors.timezone[0] }}</p>
+      <p v-if="admin.errors.general" class="error">{{ admin.errors.general[0] }}</p>
 
-    <p v-if="intervalError" class="error">{{ intervalError }}</p>
-    <p v-if="admin.errors.timezone" class="error">{{ admin.errors.timezone[0] }}</p>
-    <p v-if="admin.errors.general" class="error">{{ admin.errors.general[0] }}</p>
-
-    <div class="actions">
-      <AppButton variant="primary" :disabled="saving" @click="save">
-        {{ saving ? $t('common.saving') : $t('common.save') }}
-      </AppButton>
-      <span v-if="saved" class="muted">{{ $t('common.saved') }}</span>
-    </div>
-  </main>
+      <div class="actions">
+        <AppButton variant="primary" :disabled="saving" @click="save">
+          {{ saving ? $t('common.saving') : $t('common.save') }}
+        </AppButton>
+        <span v-if="saved" class="muted">{{ $t('common.saved') }}</span>
+      </div>
+    </main>
+  </div>
 </template>
 
 <style scoped>
-.admin {
-  padding: 1.5rem;
-  max-width: 44rem;
-}
-
+/* Spacing and width come from the shared .admin-page wrapper, as on every
+   other screen here. An earlier version padded this component's own root,
+   which sat outside that wrapper and so moved AdminNav out of line with the
+   other tabs. */
 .status {
   margin-bottom: 1rem;
 }
