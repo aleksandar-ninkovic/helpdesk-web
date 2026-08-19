@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { RouterLink } from 'vue-router'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import type { Conversation } from '@/types/helpdesk'
+
+const { t } = useI18n()
 
 defineProps<{
   conversation: Conversation
@@ -14,11 +17,11 @@ function when(iso: string | null): string {
 
   const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
 
-  if (minutes < 1) return 'just now'
-  if (minutes < 60) return `${minutes}m ago`
-  if (minutes < 60 * 24) return `${Math.round(minutes / 60)}h ago`
+  if (minutes < 1) return t('conversations.time.justNow')
+  if (minutes < 60) return t('conversations.time.minutes', { count: minutes })
+  if (minutes < 60 * 24) return t('conversations.time.hours', { count: Math.round(minutes / 60) })
 
-  return `${Math.round(minutes / 1440)}d ago`
+  return t('conversations.time.days', { count: Math.round(minutes / 1440) })
 }
 </script>
 
@@ -29,13 +32,13 @@ function when(iso: string | null): string {
     :class="{ selected }"
   >
     <div class="line">
-      <span class="subject">{{ conversation.subject ?? '(no subject)' }}</span>
+      <span class="subject">{{ conversation.subject ?? $t('conversations.noSubject') }}</span>
       <span class="muted when">{{ when(conversation.last_message_at) }}</span>
     </div>
 
     <div class="muted line">
       <span class="subject">
-        {{ conversation.contact?.name ?? conversation.contact?.email ?? 'Unknown contact' }}
+        {{ conversation.contact?.name ?? conversation.contact?.email ?? $t('conversations.unknownContact') }}
         <template v-if="conversation.inbox"> · {{ conversation.inbox.name }}</template>
       </span>
     </div>

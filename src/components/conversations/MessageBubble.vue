@@ -36,10 +36,10 @@ function fileSize(bytes: number): string {
   <article class="panel bubble" :class="{ note: isNote, outbound: !fromContact }">
     <header>
       <span class="who">
-        {{ message.author?.name ?? 'Unknown' }}
-        <span class="muted">{{ fromContact ? 'contact' : 'agent' }}</span>
+        {{ message.author?.name ?? $t('common.unknown') }}
+        <span class="muted">{{ fromContact ? $t('message.contact') : $t('message.agent') }}</span>
       </span>
-      <span v-if="isNote" class="tag">internal note</span>
+      <span v-if="isNote" class="tag">{{ $t('message.internalNote') }}</span>
     </header>
 
     <p class="body">{{ message.body_text }}</p>
@@ -60,7 +60,7 @@ function fileSize(bytes: number): string {
         :aria-expanded="showQuoted"
         @click="showQuoted = !showQuoted"
       >
-        {{ showQuoted ? 'Hide quoted text' : 'Show quoted text' }}
+        {{ showQuoted ? $t('message.quoted.hide') : $t('message.quoted.show') }}
       </button>
 
       <p v-if="showQuoted" class="body quoted">{{ message.body_quoted }}</p>

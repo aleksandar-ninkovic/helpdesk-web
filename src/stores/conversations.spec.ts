@@ -257,7 +257,7 @@ describe('conversations store', () => {
       const file = new File(['bytes'], 'contract.pdf', { type: 'application/pdf' })
       await store.reply('signed copy attached', 'public', [file])
 
-      const [, body] = api.post.mock.calls[0]
+      const [, body] = api.post.mock.calls[0] ?? []
 
       expect(body).toBeInstanceOf(FormData)
       expect((body as FormData).getAll('attachments[]')).toHaveLength(1)
@@ -274,7 +274,7 @@ describe('conversations store', () => {
 
       // One request shape either way: two would mean two code paths on both
       // sides of the wire, differing only in something easy to get wrong.
-      const [, body] = api.post.mock.calls[0]
+      const [, body] = api.post.mock.calls[0] ?? []
 
       expect(body).toBeInstanceOf(FormData)
       expect((body as FormData).getAll('attachments[]')).toHaveLength(0)

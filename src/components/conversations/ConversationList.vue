@@ -11,10 +11,10 @@ defineProps<{
 
 <template>
   <div class="list">
-    <p v-if="loading" class="muted empty">Loading…</p>
+    <p v-if="loading" class="muted empty">{{ $t('common.loading') }}</p>
 
     <p v-else-if="conversations.length === 0" class="muted empty">
-      Nothing here. Try widening the filters.
+      {{ $t('conversations.empty') }}
     </p>
 
     <ConversationListItem

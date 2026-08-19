@@ -1,8 +1,11 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import type { ConversationFilters } from '@/stores/conversations'
 import type { Inbox, TenantUser } from '@/types/helpdesk'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   modelValue: ConversationFilters
@@ -25,12 +28,12 @@ const status = field('status')
 const assignee = field('assignee_id')
 
 const inboxOptions = computed(() => [
-  { value: '', label: 'All inboxes' },
+  { value: '', label: t('conversations.filters.allInboxes') },
   ...props.inboxes.map((i) => ({ value: i.id, label: i.name })),
 ])
 
 const assigneeOptions = computed(() => [
-  { value: '', label: 'Anyone' },
+  { value: '', label: t('conversations.filters.anyone') },
   ...props.users.map((u) => ({ value: u.id, label: u.name })),
 ])
 

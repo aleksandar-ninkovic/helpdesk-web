@@ -88,12 +88,12 @@ async function send(
     </section>
 
     <section class="pane">
-      <p v-if="openId === null" class="muted placeholder">Pick a conversation on the left.</p>
+      <p v-if="openId === null" class="muted placeholder">{{ $t('conversations.placeholder') }}</p>
 
-      <p v-else-if="conversations.currentLoading" class="muted placeholder">Loading…</p>
+      <p v-else-if="conversations.currentLoading" class="muted placeholder">{{ $t('common.loading') }}</p>
 
       <p v-else-if="conversations.current === null" class="muted placeholder">
-        That conversation isn’t available.
+        {{ $t('conversations.notAvailable') }}
       </p>
 
       <template v-else>

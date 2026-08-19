@@ -1,5 +1,9 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import { computed } from 'vue'
 import type { ConversationPriority, ConversationStatus } from '@/types/helpdesk'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   status?: ConversationStatus
@@ -7,11 +11,15 @@ const props = defineProps<{
 }>()
 
 /** Colour is a hint; the text is always shown, so a badge is never colour-only. */
-const label = props.status ?? props.priority ?? ''
+// The enum value is the display text, so it has to be looked up rather
+// than shown raw — a capitalised 'resolved' is English, not a label.
+const label = computed(() =>
+  props.status ? t(`status.${props.status}`) : props.priority ? t(`priority.${props.priority}`) : '',
+)
 </script>
 
 <template>
-  <span class="badge" :class="label">{{ label }}</span>
+  <span class="badge" :class="props.status ?? props.priority">{{ label }}</span>
 </template>
 
 <style scoped>

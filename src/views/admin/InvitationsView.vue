@@ -1,10 +1,13 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { onMounted, ref } from 'vue'
 import AdminNav from '@/components/admin/AdminNav.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import { useAdminStore } from '@/stores/admin'
 import type { UserRole } from '@/types/helpdesk'
+
+const { t } = useI18n()
 
 const admin = useAdminStore()
 
@@ -43,36 +46,36 @@ function when(iso: string): string {
     <AdminNav />
 
     <main class="admin-page">
-      <h1>Invitations</h1>
+      <h1>{{ $t('admin.invitations.title') }}</h1>
 
       <form class="invite" @submit.prevent="send">
         <label class="field-label">
-          <span>Email</span>
-          <input v-model="email" type="email" required placeholder="colleague@example.com" />
+          <span>{{ $t('admin.invitations.email') }}</span>
+          <input v-model="email" type="email" required :placeholder="$t('admin.invitations.emailPlaceholder')" />
         </label>
 
-        <AppSelect v-model="role" label="Role" :options="roleOptions" />
+        <AppSelect v-model="role" :label="$t('admin.invitations.role')" :options="roleOptions" />
 
         <AppButton type="submit" variant="primary" :disabled="sending || email.trim() === ''">
-          {{ sending ? 'Sending…' : 'Send invitation' }}
+          {{ sending ? t('admin.invitations.sending') : t('admin.invitations.send') }}
         </AppButton>
       </form>
 
       <p v-if="admin.errors.email" class="error">{{ admin.errors.email[0] }}</p>
       <p v-else-if="admin.errors.general" class="error">{{ admin.errors.general[0] }}</p>
 
-      <h2>Pending</h2>
+      <h2>{{ $t('admin.invitations.pending') }}</h2>
 
       <p v-if="admin.invitations.length === 0" class="muted">
-        No invitations waiting to be accepted.
+        {{ $t('admin.invitations.none') }}
       </p>
 
       <table v-else class="panel">
         <thead>
           <tr>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Expires</th>
+            <th>{{ $t('admin.invitations.email') }}</th>
+            <th>{{ $t('admin.invitations.role') }}</th>
+            <th>{{ $t('admin.invitations.expires') }}</th>
             <th></th>
           </tr>
         </thead>
@@ -82,7 +85,7 @@ function when(iso: string): string {
             <td class="role">{{ invitation.role }}</td>
             <td class="muted">{{ when(invitation.expires_at) }}</td>
             <td>
-              <AppButton @click="admin.revokeInvitation(invitation)">Revoke</AppButton>
+              <AppButton @click="admin.revokeInvitation(invitation)">{{ $t('admin.invitations.revoke') }}</AppButton>
             </td>
           </tr>
         </tbody>

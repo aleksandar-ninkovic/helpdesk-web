@@ -74,20 +74,22 @@ defineExpose({ reset, finish })
         :variant="visibility === 'public' ? 'primary' : 'plain'"
         @click="visibility = 'public'"
       >
-        Reply
+        {{ $t('composer.reply') }}
       </AppButton>
       <AppButton
         :variant="visibility === 'internal' ? 'primary' : 'plain'"
         @click="visibility = 'internal'"
       >
-        Internal note
+        {{ $t('composer.note') }}
       </AppButton>
     </div>
 
     <textarea
       v-model="body"
       rows="3"
-      :placeholder="visibility === 'internal' ? 'Note for colleagues…' : 'Reply to the contact…'"
+      :placeholder="
+        visibility === 'internal' ? $t('composer.notePlaceholder') : $t('composer.replyPlaceholder')
+      "
     ></textarea>
 
     <p v-if="errors.body" class="error">{{ errors.body[0] }}</p>
@@ -95,7 +97,7 @@ defineExpose({ reset, finish })
     <ul v-if="files.length" class="picked">
       <li v-for="(file, index) in files" :key="index">
         <span class="name">{{ file.name }}</span>
-        <button type="button" class="remove" :aria-label="`Remove ${file.name}`" @click="remove(index)">
+        <button type="button" class="remove" :aria-label="$t('message.attachments.remove', { name: file.name })" @click="remove(index)">
           ×
         </button>
       </li>
@@ -111,11 +113,13 @@ defineExpose({ reset, finish })
         type="file"
         multiple
         class="file-input"
-        aria-label="Attach files"
+        :aria-label="$t('message.attachments.label')"
         @change="onPick"
       />
       <AppButton type="submit" variant="primary" :disabled="sending || body.trim() === ''">
-        {{ sending ? 'Sending…' : visibility === 'internal' ? 'Add note' : 'Send reply' }}
+        {{
+          sending ? $t('composer.sending') : visibility === 'internal' ? $t('composer.addNote') : $t('composer.send')
+        }}
       </AppButton>
     </div>
   </form>

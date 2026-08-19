@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { onMounted } from 'vue'
 import AdminNav from '@/components/admin/AdminNav.vue'
 import AppButton from '@/components/ui/AppButton.vue'
@@ -6,6 +7,8 @@ import AppSelect from '@/components/ui/AppSelect.vue'
 import { useAdminStore } from '@/stores/admin'
 import { useAuthStore } from '@/stores/auth'
 import type { TenantUser, UserRole } from '@/types/helpdesk'
+
+const { t } = useI18n()
 
 const admin = useAdminStore()
 const auth = useAuthStore()
@@ -19,15 +22,15 @@ onMounted(admin.loadAll)
  * seconds.
  */
 function lastSeen(iso: string | null | undefined): string {
-  if (!iso) return 'never'
+  if (!iso) return t('common.never')
 
   const days = Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)
 
-  if (days < 1) return 'today'
-  if (days === 1) return 'yesterday'
-  if (days < 30) return `${days} days ago`
+  if (days < 1) return t('admin.people.seen.today')
+  if (days === 1) return t('admin.people.seen.yesterday')
+  if (days < 30) return t('admin.people.seen.days', { count: days })
 
-  return 'over a month ago'
+  return t('admin.people.seen.longAgo')
 }
 
 const roleOptions = [
@@ -64,18 +67,18 @@ function onRoleChange(user: TenantUser, role: string | number) {
     <AdminNav />
 
     <main class="admin-page">
-      <h1>People</h1>
+      <h1>{{ $t('admin.people.title') }}</h1>
       <p v-if="admin.errors.general" class="error">{{ admin.errors.general[0] }}</p>
 
-      <p v-if="admin.loading" class="muted">Loading…</p>
+      <p v-if="admin.loading" class="muted">{{ $t('common.loading') }}</p>
 
       <table v-else class="panel">
         <thead>
           <tr>
-            <th>Name</th>
-            <th>Email</th>
-            <th>Role</th>
-            <th>Last seen</th>
+            <th>{{ $t('admin.people.name') }}</th>
+            <th>{{ $t('admin.people.email') }}</th>
+            <th>{{ $t('admin.people.role') }}</th>
+            <th>{{ $t('admin.people.lastSeen') }}</th>
             <th></th>
           </tr>
         </thead>
@@ -87,7 +90,7 @@ function onRoleChange(user: TenantUser, role: string | number) {
           >
             <td>
               {{ person.name }}
-              <span v-if="person.deactivated_at" class="muted">deactivated</span>
+              <span v-if="person.deactivated_at" class="muted">{{ $t('admin.people.deactivated') }}</span>
             </td>
             <td class="muted">{{ person.email }}</td>
             <td>
@@ -106,7 +109,7 @@ function onRoleChange(user: TenantUser, role: string | number) {
                 v-if="mayManage(person)"
                 @click="admin.setActive(person, !!person.deactivated_at)"
               >
-                {{ person.deactivated_at ? 'Reactivate' : 'Deactivate' }}
+                {{ person.deactivated_at ? t('admin.people.reactivate') : t('admin.people.deactivate') }}
               </AppButton>
             </td>
           </tr>

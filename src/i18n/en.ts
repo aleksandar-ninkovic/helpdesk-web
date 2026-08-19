@@ -1,0 +1,186 @@
+/**
+ * Every user-visible string in the agent console.
+ *
+ * Keys are structured by where the text appears, not by what it says. Using
+ * the English text as its own key reads well until the copy changes — then
+ * every key changes with it, and a translation file that was correct becomes
+ * a file of orphans nobody notices.
+ *
+ * There is one locale and no language switcher. That is the point: extraction
+ * is what gets expensive as screens accumulate, so it happens now, while
+ * translation can wait until someone actually asks for a second language.
+ */
+export default {
+  common: {
+    loading: 'Loading…',
+    save: 'Save',
+    cancel: 'Cancel',
+    remove: 'Remove',
+    unknown: 'Unknown',
+    none: 'None',
+    never: 'never',
+  },
+
+  app: {
+    name: 'Helpdesk',
+    unknownWorkspace: {
+      title: 'Unknown workspace',
+      body: "There's no workspace at this address.",
+    },
+    goToConversations: 'Go to conversations',
+  },
+
+  auth: {
+    login: {
+      title: 'Log in',
+      email: 'Email',
+      password: 'Password',
+      submit: 'Log in',
+      submitting: 'Logging in…',
+      failed: 'Unable to log in.',
+    },
+    logout: 'Log out',
+    invitation: {
+      checking: 'Checking invitation…',
+      invalidTitle: 'Invitation not valid',
+      invalidBody: 'This invitation has expired or has already been used.',
+      name: 'Your name',
+      password: 'Password',
+      passwordConfirmation: 'Confirm password',
+      submitting: 'Joining…',
+      failed: 'Unable to accept this invitation.',
+    },
+  },
+
+  nav: {
+    conversations: 'Conversations',
+    admin: 'Admin',
+    people: 'People',
+    inboxes: 'Inboxes',
+    invitations: 'Invitations',
+    theme: {
+      auto: 'Auto',
+      light: 'Light',
+      dark: 'Dark',
+      /** The title reports the current setting and says it can be changed. */
+      title: 'Theme: {label}. Click to change.',
+    },
+  },
+
+  conversations: {
+    empty: 'Nothing here. Try widening the filters.',
+    placeholder: 'Pick a conversation on the left.',
+    notAvailable: 'That conversation isn’t available.',
+    noSubject: '(no subject)',
+    unknownContact: 'Unknown contact',
+    search: {
+      placeholder: 'Search conversations…',
+      label: 'Search conversations',
+      clear: 'Clear search',
+    },
+    filters: {
+      allInboxes: 'All inboxes',
+      anyStatus: 'Any status',
+      anyone: 'Anyone',
+      unassigned: 'Unassigned',
+    },
+    toolbar: {
+      status: 'Status',
+      priority: 'Priority',
+      assignee: 'Assigned to',
+    },
+    time: {
+      justNow: 'just now',
+      minutes: '{count}m ago',
+      hours: '{count}h ago',
+      days: '{count}d ago',
+    },
+  },
+
+  message: {
+    contact: 'contact',
+    agent: 'agent',
+    internalNote: 'internal note',
+    quoted: {
+      show: 'Show quoted text',
+      hide: 'Hide quoted text',
+    },
+    attachments: {
+      label: 'Attach files',
+      remove: 'Remove {name}',
+    },
+  },
+
+  composer: {
+    reply: 'Reply',
+    note: 'Internal note',
+    replyPlaceholder: 'Reply to the contact…',
+    notePlaceholder: 'Note for colleagues…',
+    send: 'Send reply',
+    addNote: 'Add note',
+    sending: 'Sending…',
+    failed: 'Could not post that message.',
+  },
+
+  admin: {
+    people: {
+      title: 'People',
+      name: 'Name',
+      email: 'Email',
+      role: 'Role',
+      lastSeen: 'Last seen',
+      deactivated: 'deactivated',
+      deactivate: 'Deactivate',
+      reactivate: 'Reactivate',
+      seen: {
+        today: 'today',
+        yesterday: 'yesterday',
+        days: '{count} days ago',
+        longAgo: 'over a month ago',
+      },
+    },
+    inboxes: {
+      title: 'Inboxes',
+      name: 'Name',
+      namePlaceholder: 'Billing',
+      address: 'Address',
+      addressPlaceholder: 'billing@acme.test',
+      create: 'Create inbox',
+      creating: 'Creating…',
+      delete: 'Delete',
+      members: 'Agents who work this inbox',
+    },
+    invitations: {
+      title: 'Invitations',
+      email: 'Email',
+      emailPlaceholder: 'colleague@example.com',
+      role: 'Role',
+      send: 'Send invitation',
+      sending: 'Sending…',
+      pending: 'Pending',
+      none: 'No invitations waiting to be accepted.',
+      expires: 'Expires',
+      revoke: 'Revoke',
+    },
+  },
+
+  status: {
+    open: 'Open',
+    pending: 'Pending',
+    resolved: 'Resolved',
+    closed: 'Closed',
+  },
+
+  priority: {
+    low: 'Low',
+    normal: 'Normal',
+    high: 'High',
+    urgent: 'Urgent',
+  },
+
+  role: {
+    owner: 'Owner',
+    admin: 'Admin',
+    agent: 'Agent',
+  },
+}

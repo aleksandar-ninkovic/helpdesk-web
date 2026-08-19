@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { onMounted, ref } from 'vue'
 import AdminNav from '@/components/admin/AdminNav.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import { useAdminStore } from '@/stores/admin'
 import type { Inbox } from '@/types/helpdesk'
+
+const { t } = useI18n()
 
 const admin = useAdminStore()
 
@@ -56,21 +59,21 @@ function staffable() {
     <AdminNav />
 
     <main class="admin-page">
-      <h1>Inboxes</h1>
+      <h1>{{ $t('admin.inboxes.title') }}</h1>
 
       <form class="create" @submit.prevent="create">
         <label class="field-label">
-          <span>Name</span>
-          <input v-model="name" type="text" required placeholder="Billing" />
+          <span>{{ $t('admin.inboxes.name') }}</span>
+          <input v-model="name" type="text" required :placeholder="$t('admin.inboxes.namePlaceholder')" />
         </label>
 
         <label class="field-label">
-          <span>Address</span>
-          <input v-model="address" type="email" required placeholder="billing@acme.test" />
+          <span>{{ $t('admin.inboxes.address') }}</span>
+          <input v-model="address" type="email" required :placeholder="$t('admin.inboxes.addressPlaceholder')" />
         </label>
 
         <AppButton type="submit" variant="primary" :disabled="creating || name.trim() === ''">
-          {{ creating ? 'Creating…' : 'Create inbox' }}
+          {{ creating ? t('admin.inboxes.creating') : t('admin.inboxes.create') }}
         </AppButton>
       </form>
 
@@ -83,10 +86,10 @@ function staffable() {
             <strong>{{ inbox.name }}</strong>
             <span class="muted">{{ inbox.address }}</span>
           </div>
-          <AppButton @click="admin.deleteInbox(inbox)">Delete</AppButton>
+          <AppButton @click="admin.deleteInbox(inbox)">{{ $t('admin.inboxes.delete') }}</AppButton>
         </header>
 
-        <p class="muted">Agents who work this inbox</p>
+        <p class="muted">{{ $t('admin.inboxes.members') }}</p>
 
         <div class="members">
           <label v-for="person in staffable()" :key="person.id" class="member">

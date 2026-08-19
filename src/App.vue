@@ -23,16 +23,16 @@ async function onLogout() {
   <!-- A subdomain that maps to no tenant: don't render the app shell at all,
        since there's no API behind it to talk to. -->
   <main v-if="tenant.unknown" class="notice">
-    <h1>Unknown workspace</h1>
-    <p class="muted">There's no workspace at this address.</p>
+    <h1>{{ $t('app.unknownWorkspace.title') }}</h1>
+    <p class="muted">{{ $t('app.unknownWorkspace.body') }}</p>
   </main>
 
   <template v-else>
     <header>
       <nav>
-        <RouterLink v-if="auth.user" :to="{ name: 'conversations' }">Conversations</RouterLink>
-        <RouterLink v-if="canAdminister" :to="{ name: 'admin.people' }">Admin</RouterLink>
-        <RouterLink v-else-if="auth.initialized" :to="{ name: 'login' }">Log in</RouterLink>
+        <RouterLink v-if="auth.user" :to="{ name: 'conversations' }">{{ $t('nav.conversations') }}</RouterLink>
+        <RouterLink v-if="canAdminister" :to="{ name: 'admin.people' }">{{ $t('nav.admin') }}</RouterLink>
+        <RouterLink v-else-if="auth.initialized" :to="{ name: 'login' }">{{ $t('auth.login.submit') }}</RouterLink>
       </nav>
 
       <span v-if="tenant.tenant" class="muted tenant">{{ tenant.tenant.name }}</span>
@@ -41,7 +41,7 @@ async function onLogout() {
 
       <template v-if="auth.user">
         <span class="muted">{{ auth.user.name }}</span>
-        <AppButton @click="onLogout">Log out</AppButton>
+        <AppButton @click="onLogout">{{ $t('auth.logout') }}</AppButton>
       </template>
     </header>
 

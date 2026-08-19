@@ -53,15 +53,15 @@ function clear(): void {
         v-model="local"
         type="search"
         class="input"
-        placeholder="Search conversations…"
-        aria-label="Search conversations"
+        :placeholder="$t('conversations.search.placeholder')"
+        :aria-label="$t('conversations.search.label')"
       />
 
       <button
         v-if="local !== ''"
         type="button"
         class="clear"
-        aria-label="Clear search"
+        :aria-label="$t('conversations.search.clear')"
         @click="clear"
       >
         ×

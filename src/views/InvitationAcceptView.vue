@@ -1,9 +1,12 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
 import { onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import api from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 import { extractValidationErrors, type ValidationErrors } from '@/lib/validation'
+
+const { t } = useI18n()
 
 interface InvitationPreview {
   email: string
@@ -49,7 +52,7 @@ async function onSubmit() {
     router.push({ name: 'home' })
   } catch (error) {
     errors.value = extractValidationErrors(error) ?? {
-      name: ['Unable to accept this invitation.'],
+      name: [t('auth.invitation.failed')],
     }
   } finally {
     submitting.value = false
@@ -59,12 +62,12 @@ async function onSubmit() {
 
 <template>
   <main v-if="loading" class="notice">
-    <p>Checking invitation…</p>
+    <p>{{ $t('auth.invitation.checking') }}</p>
   </main>
 
   <main v-else-if="!invitation" class="notice">
-    <h1>Invitation not valid</h1>
-    <p>This invitation has expired or has already been used.</p>
+    <h1>{{ $t('auth.invitation.invalidTitle') }}</h1>
+    <p>{{ $t('auth.invitation.invalidBody') }}</p>
   </main>
 
   <main v-else class="auth-form">
@@ -73,19 +76,19 @@ async function onSubmit() {
 
     <form @submit.prevent="onSubmit">
       <label>
-        Your name
+        {{ $t('auth.invitation.name') }}
         <input v-model="name" type="text" autocomplete="name" required />
       </label>
       <p v-if="errors.name" class="error">{{ errors.name[0] }}</p>
 
       <label>
-        Password
+        {{ $t('auth.invitation.password') }}
         <input v-model="password" type="password" autocomplete="new-password" required />
       </label>
       <p v-if="errors.password" class="error">{{ errors.password[0] }}</p>
 
       <label>
-        Confirm password
+        {{ $t('auth.invitation.passwordConfirmation') }}
         <input
           v-model="passwordConfirmation"
           type="password"
@@ -95,7 +98,7 @@ async function onSubmit() {
       </label>
 
       <button type="submit" :disabled="submitting">
-        {{ submitting ? 'Joining…' : 'Join' }}
+        {{ submitting ? t('auth.invitation.submitting') : 'Join' }}
       </button>
     </form>
   </main>
