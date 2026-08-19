@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { useI18n } from 'vue-i18n'
+import TagPicker from '@/components/tags/TagPicker.vue'
 import { computed } from 'vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
 import type {
@@ -6,7 +8,10 @@ import type {
   ConversationPriority,
   ConversationStatus,
   TenantUser,
+  Tag,
 } from '@/types/helpdesk'
+
+const { t } = useI18n()
 
 const props = defineProps<{
   conversation: Conversation
@@ -21,26 +26,30 @@ const emit = defineEmits<{
       assignee_id?: number | null
     },
   ]
+  tagsChanged: [tags: Tag[]]
 }>()
 
-const statuses = [
-  { value: 'open', label: 'Open' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'resolved', label: 'Resolved' },
-  { value: 'closed', label: 'Closed' },
-]
+// Built through t() rather than written out: these were missed by the first
+// extraction pass because they sit in a script array rather than a template,
+// which is exactly where hardcoded copy hides.
+const statuses = computed(() =>
+  (['open', 'pending', 'resolved', 'closed'] as const).map((value) => ({
+    value,
+    label: t(`status.${value}`),
+  })),
+)
 
-const priorities = [
-  { value: 'low', label: 'Low' },
-  { value: 'normal', label: 'Normal' },
-  { value: 'high', label: 'High' },
-  { value: 'urgent', label: 'Urgent' },
-]
+const priorities = computed(() =>
+  (['low', 'normal', 'high', 'urgent'] as const).map((value) => ({
+    value,
+    label: t(`priority.${value}`),
+  })),
+)
 
 // '' is the "nobody" option; the API wants null for that, so it's mapped on
 // the way out rather than storing two different empty values.
 const assignees = computed(() => [
-  { value: '', label: 'Unassigned' },
+  { value: '', label: t('conversations.filters.unassigned') },
   ...props.users.map((user) => ({ value: user.id, label: user.name })),
 ])
 
@@ -66,9 +75,21 @@ const assignee = computed({
     <AppSelect v-model="priority" :label="$t('conversations.toolbar.priority')" :options="priorities" />
     <AppSelect v-model="assignee" :label="$t('conversations.toolbar.assignee')" :options="assignees" />
   </div>
+
+  <TagPicker
+    class="toolbar-tags"
+    subject="conversations"
+    :subject-id="conversation.id"
+    :applied="conversation.tags ?? []"
+    @changed="emit('tagsChanged', $event)"
+  />
 </template>
 
 <style scoped>
+.toolbar-tags {
+  margin-top: 0.5rem;
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;

@@ -54,6 +54,12 @@ const router = createRouter({
       meta: { requiresAuth: true, requiresFullAccess: true },
     },
     {
+      path: '/admin/tags',
+      name: 'admin.tags',
+      component: () => import('../views/admin/TagsView.vue'),
+      meta: { requiresAuth: true, requiresFullAccess: true },
+    },
+    {
       path: '/admin/business-hours',
       name: 'admin.businessHours',
       component: () => import('../views/admin/BusinessHoursView.vue'),

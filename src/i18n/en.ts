@@ -62,6 +62,7 @@ export default {
     inboxes: 'Inboxes',
     invitations: 'Invitations',
     businessHours: 'Business hours',
+    tags: 'Tags',
     theme: {
       auto: 'Auto',
       light: 'Light',
@@ -113,6 +114,25 @@ export default {
       label: 'Attach files',
       remove: 'Remove {name}',
     },
+  },
+
+  tags: {
+    title: 'Tags',
+    add: '+ tag',
+    search: 'Find or create…',
+    create: 'Create "{name}"',
+    remove: 'Remove {name}',
+    none: 'No tags yet.',
+    usage: 'Used {count} times',
+    unused: 'Unused',
+    rename: 'Rename',
+    merge: 'Merge into…',
+    mergeInto: 'Merge "{name}" into',
+    mergeConfirm: 'Merge',
+    delete: 'Delete',
+    deleteWarning: 'Deleting removes it from everything that carries it. Merge keeps them.',
+    tidyHint:
+      'Tags used once are usually duplicates of something above. Merge folds one into another and keeps every tagging.',
   },
 
   cannedResponses: {

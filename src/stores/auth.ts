@@ -6,6 +6,7 @@ import { useAdminStore } from '@/stores/admin'
 import { useCannedResponsesStore } from '@/stores/cannedResponses'
 import { useConversationsStore } from '@/stores/conversations'
 import { useLookupsStore } from '@/stores/lookups'
+import { useTagsStore } from '@/stores/tags'
 
 export interface User {
   id: number
@@ -78,6 +79,7 @@ export const useAuthStore = defineStore('auth', () => {
     useAdminStore().reset()
     useCannedResponsesStore().reset()
     useConversationsStore().reset()
+    useTagsStore().reset()
     useLookupsStore().reset()
   }
 

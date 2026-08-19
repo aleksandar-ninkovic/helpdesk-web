@@ -9,7 +9,7 @@ import ConversationToolbar from '@/components/conversations/ConversationToolbar.
 import MessageComposer from '@/components/conversations/MessageComposer.vue'
 import { useConversationsStore } from '@/stores/conversations'
 import { useLookupsStore } from '@/stores/lookups'
-import type { MessageVisibility } from '@/types/helpdesk'
+import type { MessageVisibility, Tag } from '@/types/helpdesk'
 
 const route = useRoute()
 const conversations = useConversationsStore()
@@ -42,6 +42,17 @@ watch(
 // Refetch when a filter changes. Deep, because the filters object is replaced
 // field by field rather than wholesale.
 watch(() => conversations.filters, conversations.loadList, { deep: true })
+
+/**
+ * Applied to the open conversation only. The picker already reloaded the
+ * vocabulary, which is a separate thing — a new tag has to appear for
+ * everything else too, not just here.
+ */
+function onTagsChanged(tags: Tag[]): void {
+  if (conversations.current) {
+    conversations.current.tags = tags
+  }
+}
 
 async function send(
   body: string,
@@ -100,6 +111,7 @@ async function send(
         <ConversationToolbar
           :conversation="conversations.current"
           :users="lookups.users"
+          @tags-changed="onTagsChanged"
           @update="conversations.update"
         />
         <ConversationThread :conversation="conversations.current" />

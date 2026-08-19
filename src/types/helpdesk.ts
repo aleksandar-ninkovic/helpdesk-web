@@ -61,6 +61,16 @@ export interface MessageAuthor {
   name: string
 }
 
+export interface Tag {
+  id: number
+  name: string
+  colour: string
+  /** Only on the listing, which counts it. */
+  usage_count?: number
+  /** Whether this agent may rename, merge or delete it. */
+  curatable: boolean
+}
+
 export interface CannedResponse {
   id: number
   name: string
@@ -120,6 +130,7 @@ export interface Conversation {
   created_at: string
   inbox?: Inbox
   contact?: Contact
+  tags?: Tag[]
   assignee?: { id: number | null; name: string | null }
   /** Only present on the detail endpoint, not in the list. */
   messages?: Message[]
