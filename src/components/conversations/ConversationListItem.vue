@@ -1,15 +1,23 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import StatusBadge from '@/components/ui/StatusBadge.vue'
 import type { Conversation } from '@/types/helpdesk'
 
 const { t } = useI18n()
 
-defineProps<{
+const props = defineProps<{
   conversation: Conversation
   selected: boolean
 }>()
+
+const MAX_ROW_TAGS = 3
+
+const shownTags = computed(() => (props.conversation.tags ?? []).slice(0, MAX_ROW_TAGS))
+const hiddenTagCount = computed(() =>
+  Math.max((props.conversation.tags?.length ?? 0) - MAX_ROW_TAGS, 0),
+)
 
 /** Short relative time; enough for a list, not worth a date library. */
 function when(iso: string | null): string {
@@ -53,11 +61,35 @@ function when(iso: string | null): string {
       <span v-if="conversation.assignee?.name" class="muted">
         → {{ conversation.assignee.name }}
       </span>
+
+      <!-- Capped, and the overflow counted rather than wrapped. A row is a
+           scannable index: three tags say what this is about, ten push the
+           subject off the screen and say less. -->
+      <span v-for="tag in shownTags" :key="tag.id" class="row-tag">{{ tag.name }}</span>
+      <span v-if="hiddenTagCount" class="muted more">+{{ hiddenTagCount }}</span>
     </div>
   </RouterLink>
 </template>
 
 <style scoped>
+/* Same tint as the picker's chips, so a tag looks like a tag wherever it is. */
+.row-tag {
+  font-size: 0.7rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--brand) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand) 32%, transparent);
+  color: var(--color-heading);
+  max-width: 8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.more {
+  font-size: 0.7rem;
+}
+
 .snippet {
   margin: 0.15rem 0 0;
   font-size: 0.8125rem;

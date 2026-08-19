@@ -26,7 +26,13 @@ export function mountWith(component: any, options: any = {}) {
         createI18n({ legacy: false, globalInjection: true, locale: 'en', messages: { en } }),
         ...(options.global?.plugins ?? []),
       ],
-      stubs: { RouterLink: true, ...options.global?.stubs },
+      stubs: {
+        // Renders its slot rather than swallowing it. `RouterLink: true` emits
+        // an empty placeholder, which makes any component whose root is a link
+        // — the conversation row, for one — appear to render nothing at all.
+        RouterLink: { template: '<a><slot /></a>' },
+        ...options.global?.stubs,
+      },
     },
   })
 }
