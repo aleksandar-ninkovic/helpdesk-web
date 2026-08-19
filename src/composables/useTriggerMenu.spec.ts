@@ -210,6 +210,56 @@ describe('useTriggerMenu', () => {
     })
   })
 
+  describe('a multi-character trigger', () => {
+    it('opens on "{{" and reads the token after it', () => {
+      const menu = useTriggerMenu('{{', { requireBoundary: false })
+
+      menu.detect(field('Hi {{cont'))
+
+      expect(menu.active.value).toBe(true)
+      expect(menu.query.value).toBe('cont')
+    })
+
+    it('opens even when it follows a quote rather than a space', () => {
+      const menu = useTriggerMenu('{{', { requireBoundary: false })
+
+      // The boundary rule exists to keep "/" out of URLs. "{{" is
+      // unambiguous, and in a template it often follows a bracket or a quote.
+      menu.detect(field('about "{{conv'))
+
+      expect(menu.active.value).toBe(true)
+    })
+
+    it('still respects the boundary rule when it is left on', () => {
+      const menu = useTriggerMenu('{{')
+
+      menu.detect(field('about "{{conv'))
+
+      expect(menu.active.value).toBe(false)
+    })
+
+    it('replaces the trigger and token with a whole placeholder', () => {
+      const menu = useTriggerMenu('{{', { requireBoundary: false })
+      const target = field('Hi {{cont')
+
+      menu.detect(target)
+      const { value } = menu.replaceToken(target, '{{contact.first_name}}')
+
+      // The closing braces come with it; a half-written placeholder renders
+      // as nothing.
+      expect(value).toBe('Hi {{contact.first_name}}')
+    })
+
+    it('keeps a dotted token in one piece', () => {
+      const menu = useTriggerMenu('{{', { requireBoundary: false })
+
+      menu.detect(field('{{contact.fir'))
+
+      // Dots are part of the name, so only whitespace ends the token.
+      expect(menu.query.value).toBe('contact.fir')
+    })
+  })
+
   it('works with a different trigger character', () => {
     // The point of the composable: @mentions are this with another character
     // and another list.

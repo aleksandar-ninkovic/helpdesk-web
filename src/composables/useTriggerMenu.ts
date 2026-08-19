@@ -26,8 +26,21 @@ export interface TextField {
  * menu opens above the composer instead, which costs a couple of centimetres
  * of travel and removes the entire problem.
  */
-export function useTriggerMenu(trigger: string, options: { maxQuery?: number } = {}) {
+export function useTriggerMenu(
+  trigger: string,
+  options: { maxQuery?: number; requireBoundary?: boolean } = {},
+) {
   const maxQuery = options.maxQuery ?? 40
+
+  /**
+   * Whether the trigger must start a line or follow a space.
+   *
+   * On for a single character like "/", where every URL and every "24/7"
+   * would otherwise open the menu. Off for something unambiguous like "{{",
+   * which nobody types by accident and which often follows a quote or a
+   * bracket rather than a space.
+   */
+  const requireBoundary = options.requireBoundary ?? true
 
   /** Where the trigger character sits, or -1 when the menu is closed. */
   const start = ref(-1)
@@ -76,11 +89,9 @@ export function useTriggerMenu(trigger: string, options: { maxQuery?: number } =
 
     dismissedAt.value = -1
 
-    // Only at the start of a line or after a space. Without this, every URL
-    // and every "24/7" opens the menu.
     const preceding = at === 0 ? '' : (before[at - 1] ?? '')
 
-    if (preceding !== '' && !/\s/.test(preceding)) {
+    if (requireBoundary && preceding !== '' && !/\s/.test(preceding)) {
       return close()
     }
 

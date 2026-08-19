@@ -131,7 +131,7 @@ export default {
     shortcode: 'Shortcode',
     shortcodeHint: 'Optional. Lowercase letters, numbers and hyphens.',
     body: 'Reply',
-    bodyHint: 'Placeholders: {tokens}',
+    bodyHint: 'Type {trigger} for placeholders.',
     makeShared: 'Share with the whole team',
     promote: 'Share with team',
     promoted: 'Shared with the team.',

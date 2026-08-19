@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useCannedResponsesStore } from '@/stores/cannedResponses'
+import { useTriggerMenu } from '@/composables/useTriggerMenu'
 import type { CannedResponse } from '@/types/helpdesk'
 
 const store = useCannedResponsesStore()
@@ -18,9 +19,68 @@ const creating = ref(false)
 const form = ref({ name: '', body: '', shortcode: '', shared: false })
 const saving = ref(false)
 
-const tokens = '{{contact.first_name}}, {{contact.name}}, {{agent.first_name}}, {{conversation.subject}}'
+const bodyField = ref<HTMLTextAreaElement | null>(null)
 
-onMounted(() => store.load(showAll.value))
+/*
+ * The same type-ahead as the composer, with "{{" as the trigger and the
+ * placeholder list instead of saved replies. The boundary rule is off here:
+ * "{{" is unambiguous and frequently follows a quote or a bracket rather than
+ * a space, whereas a lone "/" needed the guard to stay out of URLs.
+ */
+const braces = useTriggerMenu('{{', { requireBoundary: false })
+
+const tokenMatches = computed(() => {
+  if (!braces.active.value) return []
+
+  const term = braces.query.value.toLowerCase()
+
+  return store.placeholders.filter((token) => token.includes(term)).slice(0, 8)
+})
+
+watch(tokenMatches, (list) => braces.setCount(list.length))
+
+function onBodyCaretMoved(): void {
+  if (bodyField.value) braces.detect(bodyField.value)
+}
+
+function onBodyKeydown(event: KeyboardEvent): void {
+  if (!braces.active.value || tokenMatches.value.length === 0) return
+
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    braces.move(1)
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    braces.move(-1)
+  } else if (event.key === 'Enter' || event.key === 'Tab') {
+    event.preventDefault()
+    void insertToken(tokenMatches.value[braces.highlighted.value])
+  } else if (event.key === 'Escape') {
+    event.preventDefault()
+    braces.dismiss()
+  }
+}
+
+async function insertToken(token: string | undefined): Promise<void> {
+  const element = bodyField.value
+
+  if (!token || !element) return
+
+  // The closing braces come with it: nobody wants to type "}}" themselves,
+  // and a half-written placeholder renders as nothing.
+  const { value, caret } = braces.replaceToken(element, `{{${token}}}`)
+
+  form.value.body = value
+
+  await nextTick()
+  element.setSelectionRange(caret, caret)
+  element.focus()
+}
+
+onMounted(() => {
+  void store.load(showAll.value)
+  void store.loadPlaceholders()
+})
 
 function startCreate(): void {
   creating.value = true
@@ -100,11 +160,34 @@ async function toggleAll(): Promise<void> {
         <p class="muted hint">{{ $t('cannedResponses.shortcodeHint') }}</p>
         <p v-if="store.errors.shortcode" class="error">{{ store.errors.shortcode[0] }}</p>
 
-        <label>
+        <label class="body-field">
           {{ $t('cannedResponses.body') }}
-          <textarea v-model="form.body" rows="5" required></textarea>
+
+          <span v-if="braces.active.value && tokenMatches.length > 0" class="tokens panel">
+            <button
+              v-for="(token, index) in tokenMatches"
+              :key="token"
+              type="button"
+              class="token"
+              :class="{ active: index === braces.highlighted.value }"
+              @click="insertToken(token)"
+            >
+              {{ token }}
+            </button>
+          </span>
+
+          <textarea
+            ref="bodyField"
+            v-model="form.body"
+            rows="5"
+            required
+            @input="onBodyCaretMoved"
+            @click="onBodyCaretMoved"
+            @keyup="onBodyCaretMoved"
+            @keydown="onBodyKeydown"
+          ></textarea>
         </label>
-        <p class="muted hint">{{ $t('cannedResponses.bodyHint', { tokens }) }}</p>
+        <p class="muted hint">{{ $t('cannedResponses.bodyHint', { trigger: '{{' }) }}</p>
         <p v-if="store.errors.body" class="error">{{ store.errors.body[0] }}</p>
 
         <label v-if="canShare" class="shared">
@@ -186,6 +269,40 @@ async function toggleAll(): Promise<void> {
   width: 100%;
   display: block;
   margin-top: 0.25rem;
+}
+
+.body-field {
+  position: relative;
+  display: block;
+}
+
+/* Below the field rather than above: this form sits near the top of the page,
+   so there is room underneath and none above. */
+.tokens {
+  position: absolute;
+  top: calc(100% + 0.2rem);
+  left: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  padding: 0.3rem;
+  min-width: 16rem;
+}
+
+.token {
+  border: 0;
+  background: none;
+  text-align: left;
+  padding: 0.3rem 0.4rem;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.8125rem;
+  font-family: inherit;
+}
+
+.token:hover,
+.token.active {
+  background: var(--color-background-mute);
 }
 
 .hint {

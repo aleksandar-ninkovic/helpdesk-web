@@ -17,6 +17,15 @@ export const useCannedResponsesStore = defineStore('cannedResponses', () => {
   const errors = ref<ValidationErrors>({})
 
   /**
+   * The placeholders a reply may contain, as the API defines them.
+   *
+   * Fetched rather than listed here: a token offered in the editor but not
+   * substituted renders as nothing, which reads as a broken reply instead of
+   * two lists that drifted apart.
+   */
+  const placeholders = ref<string[]>([])
+
+  /**
    * `all` asks for every response in the tenant, which the API honours only
    * for admins. It is for the management screen — the picker wants the short
    * list, not fifty colleagues' shorthand.
@@ -32,6 +41,13 @@ export const useCannedResponsesStore = defineStore('cannedResponses', () => {
     } finally {
       loading.value = false
     }
+  }
+
+  async function loadPlaceholders(): Promise<void> {
+    if (placeholders.value.length > 0) return
+
+    const { data } = await api.get<{ data: string[] }>('/api/canned-responses/placeholders')
+    placeholders.value = data.data
   }
 
   /** Every write reports failure the same way, as in the admin store. */
@@ -104,5 +120,17 @@ export const useCannedResponsesStore = defineStore('cannedResponses', () => {
     errors.value = {}
   }
 
-  return { list, loading, errors, load, save, remove, promote, render, reset }
+  return {
+    list,
+    loading,
+    errors,
+    placeholders,
+    load,
+    loadPlaceholders,
+    save,
+    remove,
+    promote,
+    render,
+    reset,
+  }
 })
