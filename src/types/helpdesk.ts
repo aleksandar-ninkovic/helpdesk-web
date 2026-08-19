@@ -61,6 +61,22 @@ export interface MessageAuthor {
   name: string
 }
 
+/** One interval a tenant is open, in their own local time. */
+export interface BusinessHour {
+  /** 0 = Sunday, matching the API and Carbon. */
+  day_of_week: number
+  /** 'HH:MM' local wall clock. */
+  opens_at: string
+  closes_at: string
+}
+
+export interface BusinessSchedule {
+  timezone: string
+  hours: BusinessHour[]
+  open_now: boolean
+  next_opening_at: string | null
+}
+
 export interface Attachment {
   id: number
   filename: string

@@ -3,13 +3,14 @@ import { createPinia, setActivePinia } from 'pinia'
 import { useAdminStore } from '@/stores/admin'
 
 vi.mock('@/lib/api', () => ({
-  default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), delete: vi.fn() },
+  default: { get: vi.fn(), post: vi.fn(), patch: vi.fn(), put: vi.fn(), delete: vi.fn() },
 }))
 
 const api = (await import('@/lib/api')).default as unknown as {
   get: ReturnType<typeof vi.fn>
   post: ReturnType<typeof vi.fn>
   patch: ReturnType<typeof vi.fn>
+  put: ReturnType<typeof vi.fn>
   delete: ReturnType<typeof vi.fn>
 }
 
@@ -87,5 +88,52 @@ describe('admin store', () => {
     expect(store.people).toEqual([])
     expect(store.inboxes).toEqual([])
     expect(store.invitations).toEqual([])
+  })
+
+  describe('business hours', () => {
+    const schedule = {
+      timezone: 'Europe/Belgrade',
+      hours: [{ day_of_week: 1, opens_at: '09:00', closes_at: '17:00' }],
+      open_now: true,
+      next_opening_at: null,
+    }
+
+    it('saves the whole week in one request', async () => {
+      const store = useAdminStore()
+      api.put.mockResolvedValue({ data: { data: schedule } })
+
+      const ok = await store.saveSchedule('Europe/Belgrade', schedule.hours)
+
+      // One request, not one per interval: a week is edited as a week, and
+      // two requests could half-apply.
+      expect(ok).toBe(true)
+      expect(api.put).toHaveBeenCalledTimes(1)
+      expect(api.put).toHaveBeenCalledWith('/api/business-hours', {
+        timezone: 'Europe/Belgrade',
+        hours: schedule.hours,
+      })
+    })
+
+    it('keeps what the server returned rather than what was sent', async () => {
+      const store = useAdminStore()
+      api.put.mockResolvedValue({ data: { data: schedule } })
+
+      await store.saveSchedule('Europe/Belgrade', [])
+
+      // open_now and next_opening_at are computed server-side, so the reply is
+      // the only source for them.
+      expect(store.schedule).toEqual(schedule)
+    })
+
+    it('reports a refusal without throwing', async () => {
+      const store = useAdminStore()
+      api.put.mockRejectedValue({
+        isAxiosError: true,
+        response: { status: 422, data: { errors: { timezone: ['Invalid.'] } } },
+      })
+
+      expect(await store.saveSchedule('Europe/Nowhere', [])).toBe(false)
+      expect(store.errors.timezone).toEqual(['Invalid.'])
+    })
   })
 })

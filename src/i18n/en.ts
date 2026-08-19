@@ -14,6 +14,8 @@ export default {
   common: {
     loading: 'Loading…',
     save: 'Save',
+    saving: 'Saving…',
+    saved: 'Saved',
     cancel: 'Cancel',
     remove: 'Remove',
     unknown: 'Unknown',
@@ -58,6 +60,7 @@ export default {
     people: 'People',
     inboxes: 'Inboxes',
     invitations: 'Invitations',
+    businessHours: 'Business hours',
     theme: {
       auto: 'Auto',
       light: 'Light',
@@ -153,6 +156,25 @@ export default {
       creating: 'Creating…',
       delete: 'Delete',
       members: 'Agents who work this inbox',
+    },
+    businessHours: {
+      title: 'Business hours',
+      timezone: 'Timezone',
+      timezoneHint:
+        'Hours are local to this timezone. Daylight saving is handled automatically.',
+      openNow: 'Open right now.',
+      closedNow: 'Closed right now.',
+      closed: 'Closed',
+      addInterval: 'Add hours',
+      days: {
+        0: 'Sunday',
+        1: 'Monday',
+        2: 'Tuesday',
+        3: 'Wednesday',
+        4: 'Thursday',
+        5: 'Friday',
+        6: 'Saturday',
+      },
     },
     invitations: {
       title: 'Invitations',

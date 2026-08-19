@@ -2,7 +2,14 @@ import { defineStore } from 'pinia'
 import { ref } from 'vue'
 import api from '@/lib/api'
 import { extractValidationErrors, type ValidationErrors } from '@/lib/validation'
-import type { Inbox, Invitation, TenantUser, UserRole } from '@/types/helpdesk'
+import type {
+  BusinessHour,
+  BusinessSchedule,
+  Inbox,
+  Invitation,
+  TenantUser,
+  UserRole,
+} from '@/types/helpdesk'
 
 /**
  * Everything the admin screens read and write.
@@ -19,6 +26,7 @@ export const useAdminStore = defineStore('admin', () => {
   const people = ref<TenantUser[]>([])
   const invitations = ref<Invitation[]>([])
   const inboxes = ref<Inbox[]>([])
+  const schedule = ref<BusinessSchedule | null>(null)
 
   const loading = ref(false)
   const errors = ref<ValidationErrors>({})
@@ -42,6 +50,26 @@ export const useAdminStore = defineStore('admin', () => {
   }
 
   /** The tabs share a store, and each one needs the people list. */
+  async function loadSchedule(): Promise<void> {
+    const { data } = await api.get<{ data: BusinessSchedule }>('/api/business-hours')
+    schedule.value = data.data
+  }
+
+  /**
+   * Saves the whole week at once, which is what the API expects and how the
+   * screen is edited — moving Friday and dropping Saturday is one action, not
+   * two requests that could half-apply.
+   */
+  function saveSchedule(timezone: string, hours: BusinessHour[]): Promise<boolean> {
+    return attempt(async () => {
+      const { data } = await api.put<{ data: BusinessSchedule }>('/api/business-hours', {
+        timezone,
+        hours,
+      })
+      schedule.value = data.data
+    })
+  }
+
   async function loadAll(): Promise<void> {
     loading.value = true
 
@@ -128,6 +156,7 @@ export const useAdminStore = defineStore('admin', () => {
     people.value = []
     invitations.value = []
     inboxes.value = []
+    schedule.value = null
     errors.value = {}
   }
 
@@ -135,6 +164,7 @@ export const useAdminStore = defineStore('admin', () => {
     people,
     invitations,
     inboxes,
+    schedule,
     loading,
     errors,
     loadAll,
@@ -145,6 +175,8 @@ export const useAdminStore = defineStore('admin', () => {
     createInbox,
     setInboxMembers,
     deleteInbox,
+    loadSchedule,
+    saveSchedule,
     reset,
   }
 })
