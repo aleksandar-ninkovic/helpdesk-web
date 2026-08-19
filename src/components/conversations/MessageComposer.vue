@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import CannedResponseMenu from '@/components/conversations/CannedResponseMenu.vue'
 import CannedResponsePicker from '@/components/conversations/CannedResponsePicker.vue'
-import type { MessageVisibility } from '@/types/helpdesk'
+import { useTriggerMenu } from '@/composables/useTriggerMenu'
+import { useCannedResponsesStore } from '@/stores/cannedResponses'
+import type { CannedResponse, MessageVisibility } from '@/types/helpdesk'
 
 const props = defineProps<{ errors: Record<string, string[]>; conversationId: number }>()
 
@@ -15,6 +18,90 @@ const visibility = ref<MessageVisibility>('public')
 const sending = ref(false)
 const files = ref<File[]>([])
 const fileInput = ref<HTMLInputElement | null>(null)
+const textarea = ref<HTMLTextAreaElement | null>(null)
+
+/*
+ * Type-ahead on "/". The composable owns trigger detection and token
+ * replacement — the reusable half — while the list and what an entry means
+ * stay here, because @mentions will want the same machinery with a different
+ * character and a different list.
+ */
+const replies = useCannedResponsesStore()
+const slash = useTriggerMenu('/')
+const inserting = ref(false)
+
+const suggestions = computed(() => {
+  if (!slash.active.value) return []
+
+  const term = slash.query.value.toLowerCase()
+
+  return replies.list
+    .filter(
+      (reply) =>
+        (reply.shortcode ?? '').includes(term) || reply.name.toLowerCase().includes(term),
+    )
+    .slice(0, 8)
+})
+
+// The composable bounds its cursor by however many options are on screen.
+watch(suggestions, (list) => slash.setCount(list.length))
+
+function onCaretMoved(): void {
+  if (textarea.value) slash.detect(textarea.value)
+}
+
+/**
+ * Keys are intercepted only while the menu is open.
+ *
+ * Enter has to keep inserting a newline the rest of the time — an agent who
+ * cannot start a paragraph would notice long before they noticed the
+ * shortcut.
+ */
+function onKeydown(event: KeyboardEvent): void {
+  if (!slash.active.value || suggestions.value.length === 0) return
+
+  if (event.key === 'ArrowDown') {
+    event.preventDefault()
+    slash.move(1)
+  } else if (event.key === 'ArrowUp') {
+    event.preventDefault()
+    slash.move(-1)
+  } else if (event.key === 'Enter' || event.key === 'Tab') {
+    event.preventDefault()
+    void chooseSuggestion(suggestions.value[slash.highlighted.value])
+  } else if (event.key === 'Escape') {
+    event.preventDefault()
+    slash.dismiss()
+  }
+}
+
+async function chooseSuggestion(reply: CannedResponse | undefined): Promise<void> {
+  const field = textarea.value
+
+  if (!reply || !field) return
+
+  inserting.value = true
+
+  const rendered = await replies.render(props.conversationId, reply)
+
+  inserting.value = false
+
+  if (rendered === null) {
+    slash.dismiss()
+
+    return
+  }
+
+  const { value, caret } = slash.replaceToken(field, rendered)
+
+  body.value = value
+
+  // After Vue rewrites the element, or the cursor lands at the end of the
+  // text rather than the end of what was just inserted.
+  await nextTick()
+  field.setSelectionRange(caret, caret)
+  field.focus()
+}
 
 /** Laravel keys these per index, so any of them means the same thing here. */
 const attachmentError = computed(
@@ -96,13 +183,31 @@ defineExpose({ reset, finish })
       </AppButton>
     </div>
 
-    <textarea
-      v-model="body"
-      rows="3"
-      :placeholder="
-        visibility === 'internal' ? $t('composer.notePlaceholder') : $t('composer.replyPlaceholder')
-      "
-    ></textarea>
+    <div class="field">
+      <div v-if="slash.active.value && suggestions.length > 0" class="suggestions">
+        <CannedResponseMenu
+          :replies="suggestions"
+          :highlighted="slash.highlighted.value"
+          :busy="inserting"
+          @choose="chooseSuggestion"
+        />
+      </div>
+
+      <textarea
+        ref="textarea"
+        v-model="body"
+        rows="3"
+        @input="onCaretMoved"
+        @click="onCaretMoved"
+        @keyup="onCaretMoved"
+        @keydown="onKeydown"
+        :placeholder="
+          visibility === 'internal'
+            ? $t('composer.notePlaceholder')
+            : $t('composer.replyPlaceholder')
+        "
+      ></textarea>
+    </div>
 
     <p v-if="errors.body" class="error">{{ errors.body[0] }}</p>
 
@@ -203,13 +308,37 @@ defineExpose({ reset, finish })
   margin-bottom: 0.5rem;
 }
 
+/* Anchors the suggestion menu above the field. */
+.field {
+  position: relative;
+}
+
+.suggestions {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: 0;
+  z-index: 10;
+}
+
 textarea {
   width: 100%;
 }
 
 /* The note composer is tinted too, so there is a second cue besides which
    button looks pressed. */
-.composer:has(textarea[placeholder^='Note']) textarea {
+.composer:has(textarea[placeholder^='Note']) /* Anchors the suggestion menu above the field. */
+.field {
+  position: relative;
+}
+
+.suggestions {
+  position: absolute;
+  bottom: calc(100% + 0.35rem);
+  left: 0;
+  z-index: 10;
+}
+
+textarea {
   background: color-mix(in srgb, var(--warning) 7%, var(--color-background-soft));
 }
 

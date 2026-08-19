@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import CannedResponseMenu from '@/components/conversations/CannedResponseMenu.vue'
 import { useCannedResponsesStore } from '@/stores/cannedResponses'
 import type { CannedResponse } from '@/types/helpdesk'
 
@@ -29,17 +30,13 @@ const matches = computed(() => {
   if (term === '') return store.list
 
   return store.list.filter(
-    (reply) =>
-      reply.name.toLowerCase().includes(term) || (reply.shortcode ?? '').includes(term),
+    (reply) => reply.name.toLowerCase().includes(term) || (reply.shortcode ?? '').includes(term),
   )
 })
 
 /**
- * Fetches the rendered text rather than inserting the raw template.
- *
- * The agent sees the real message — greeting filled in, subject substituted —
- * before it goes anywhere near a customer, which is the whole reason
- * rendering happens on the server against this conversation.
+ * Fetches the rendered text rather than inserting the raw template, so the
+ * agent sees the real message before it goes near a customer.
  */
 async function choose(reply: CannedResponse): Promise<void> {
   busy.value = true
@@ -63,11 +60,14 @@ async function choose(reply: CannedResponse): Promise<void> {
 
 <template>
   <div class="picker">
+    <!-- Kept alongside the slash command. The shortcut is for agents who
+         already know the shortcode; this button is how anyone finds out there
+         are saved replies at all. -->
     <button type="button" class="toggle" :aria-expanded="open" @click="open = !open">
       {{ $t('cannedResponses.insert') }}
     </button>
 
-    <div v-if="open" class="panel panel-menu">
+    <div v-if="open" class="anchor">
       <input
         v-model="filter"
         type="search"
@@ -76,19 +76,13 @@ async function choose(reply: CannedResponse): Promise<void> {
         :aria-label="$t('cannedResponses.search')"
       />
 
-      <p v-if="busy" class="muted empty">{{ $t('cannedResponses.inserting') }}</p>
-      <p v-else-if="failed" class="error empty">{{ $t('cannedResponses.failedToRender') }}</p>
-      <p v-else-if="matches.length === 0" class="muted empty">{{ $t('cannedResponses.none') }}</p>
-
-      <ul v-else class="replies">
-        <li v-for="reply in matches" :key="reply.id">
-          <button type="button" class="reply" @click="choose(reply)">
-            <span class="name">{{ reply.name }}</span>
-            <span v-if="reply.shortcode" class="muted code">/{{ reply.shortcode }}</span>
-            <span v-if="!reply.shared" class="muted tag">{{ $t('cannedResponses.mine') }}</span>
-          </button>
-        </li>
-      </ul>
+      <CannedResponseMenu
+        :replies="matches"
+        :highlighted="-1"
+        :busy="busy"
+        :failed="failed"
+        @choose="choose"
+      />
     </div>
   </div>
 </template>
@@ -103,67 +97,18 @@ async function choose(reply: CannedResponse): Promise<void> {
   padding: 0.3rem 0.5rem;
 }
 
-/* Above the composer rather than below it: the composer sits at the bottom of
-   the pane, so a menu opening downwards would be off-screen. */
-.panel-menu {
+/* Above the composer rather than below: the composer sits at the bottom of the
+   pane, so a menu opening downwards would be off-screen. */
+.anchor {
   position: absolute;
   bottom: calc(100% + 0.35rem);
   left: 0;
   z-index: 10;
-  width: 22rem;
-  max-width: 80vw;
-  padding: 0.5rem;
 }
 
 .filter {
-  width: 100%;
-  margin-bottom: 0.4rem;
-}
-
-.empty {
-  margin: 0.4rem 0.25rem;
-  font-size: 0.8125rem;
-}
-
-.replies {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  max-height: 15rem;
-  overflow-y: auto;
-}
-
-.reply {
-  display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-  width: 100%;
-  text-align: left;
-  border: 0;
-  background: none;
-  padding: 0.35rem 0.4rem;
-  border-radius: 4px;
-  cursor: pointer;
-  font-size: 0.875rem;
-}
-
-.reply:hover {
-  background: var(--color-background-mute);
-}
-
-.name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.code,
-.tag {
-  font-size: 0.75rem;
-  flex-shrink: 0;
-}
-
-.tag {
-  margin-left: auto;
+  width: 22rem;
+  max-width: 80vw;
+  margin-bottom: 0.35rem;
 }
 </style>
