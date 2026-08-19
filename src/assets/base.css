@@ -12,8 +12,14 @@
 
 :root {
   --grey-0: #ffffff;
-  --grey-50: #f8f8f8;
-  --grey-100: #f2f2f2;
+  /* Three distinguishable levels, which light needs and nearly didn't have.
+     Against pure white a 3% step reads as nothing, so panels and message
+     bubbles were indistinguishable from the page and the whole UI looked like
+     text with no boundaries. Ordered: fields sit just off the page, panels sit
+     visibly on it, and mute is for hover and inert chips. */
+  --grey-50: #f8f9fb;
+  --grey-75: #f0f3f7;
+  --grey-100: #e6eaef;
   --grey-800: #282828;
   --grey-900: #222222;
   --grey-950: #181818;
@@ -24,8 +30,9 @@
   --paper-dim: rgba(235, 235, 235, 0.6);
 
   /* Light needs more contrast than it looks like it should on paper: at 0.12
-     the pane borders were invisible on white. */
-  --line-light: rgba(60, 60, 60, 0.28);
+     the pane borders were invisible on white, and 0.28 still read as flat once
+     surfaces were nearly white too. */
+  --line-light: rgba(60, 60, 60, 0.36);
   --line-light-strong: rgba(60, 60, 60, 0.45);
   --line-dark: rgba(84, 84, 84, 0.5);
   --line-dark-strong: rgba(84, 84, 84, 0.75);
@@ -42,6 +49,11 @@
   --color-background-soft: var(--grey-50);
   --color-background-mute: var(--grey-100);
 
+  /* What a panel or a message bubble sits on. Lifted off the page in light,
+     where a border alone cannot carry the separation; identical to the page in
+     dark, where it already does and the result was right as it stood. */
+  --color-surface: var(--grey-75);
+
   --color-border: var(--line-light);
   --color-border-hover: var(--line-light-strong);
 
@@ -56,6 +68,8 @@
     --color-background: var(--grey-950);
     --color-background-soft: var(--grey-900);
     --color-background-mute: var(--grey-800);
+
+    --color-surface: var(--grey-950);
 
     --color-border: var(--line-dark);
     --color-border-hover: var(--line-dark-strong);
@@ -74,6 +88,8 @@
   --color-background: var(--grey-950);
   --color-background-soft: var(--grey-900);
   --color-background-mute: var(--grey-800);
+
+  --color-surface: var(--grey-950);
 
   --color-border: var(--line-dark);
   --color-border-hover: var(--line-dark-strong);
