@@ -103,7 +103,12 @@ async function send(
           @update="conversations.update"
         />
         <ConversationThread :conversation="conversations.current" />
-        <MessageComposer ref="composer" :errors="conversations.errors" @send="send" />
+        <MessageComposer
+          ref="composer"
+          :errors="conversations.errors"
+          :conversation-id="conversations.current.id"
+          @send="send"
+        />
       </template>
     </section>
   </div>

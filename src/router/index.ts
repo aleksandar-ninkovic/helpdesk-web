@@ -35,6 +35,13 @@ const router = createRouter({
     // sub-nav is one shared component, and a flat list is easier to follow
     // than a layout route with children.
     {
+      path: '/saved-replies',
+      name: 'cannedResponses',
+      component: () => import('../views/CannedResponsesView.vue'),
+      // Any agent: personal replies are their own tool, not an admin feature.
+      meta: { requiresAuth: true },
+    },
+    {
       path: '/admin/people',
       name: 'admin.people',
       component: () => import('../views/admin/PeopleView.vue'),

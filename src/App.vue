@@ -31,6 +31,9 @@ async function onLogout() {
     <header>
       <nav>
         <RouterLink v-if="auth.user" :to="{ name: 'conversations' }">{{ $t('nav.conversations') }}</RouterLink>
+        <RouterLink v-if="auth.user" :to="{ name: 'cannedResponses' }">{{
+          $t('nav.savedReplies')
+        }}</RouterLink>
         <RouterLink v-if="canAdminister" :to="{ name: 'admin.people' }">{{ $t('nav.admin') }}</RouterLink>
         <RouterLink v-else-if="auth.initialized" :to="{ name: 'login' }">{{ $t('auth.login.submit') }}</RouterLink>
       </nav>

@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import AppButton from '@/components/ui/AppButton.vue'
+import CannedResponsePicker from '@/components/conversations/CannedResponsePicker.vue'
 import type { MessageVisibility } from '@/types/helpdesk'
 
-const props = defineProps<{ errors: Record<string, string[]> }>()
+const props = defineProps<{ errors: Record<string, string[]>; conversationId: number }>()
 
 const emit = defineEmits<{
   send: [body: string, visibility: MessageVisibility, files: File[]]
@@ -35,6 +36,17 @@ function onPick(event: Event): void {
 
   // Cleared so picking the same file twice in a row still fires a change.
   if (fileInput.value) fileInput.value.value = ''
+}
+
+/**
+ * Replaces an empty box, appends to a started one.
+ *
+ * Overwriting something half-written would lose it; refusing to insert unless
+ * empty would make the picker useless once you've typed "Hi". Appending is the
+ * behaviour that surprises nobody.
+ */
+function insertReply(text: string): void {
+  body.value = body.value.trim() === '' ? text : `${body.value.trimEnd()}\n\n${text}`
 }
 
 function remove(index: number): void {
@@ -108,6 +120,8 @@ defineExpose({ reset, finish })
     <p v-if="attachmentError" class="error">{{ attachmentError }}</p>
 
     <div class="actions">
+      <CannedResponsePicker :conversation-id="conversationId" @insert="insertReply" />
+
       <input
         ref="fileInput"
         type="file"

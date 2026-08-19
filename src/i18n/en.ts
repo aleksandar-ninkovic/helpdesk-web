@@ -57,6 +57,7 @@ export default {
   nav: {
     conversations: 'Conversations',
     admin: 'Admin',
+    savedReplies: 'Saved replies',
     people: 'People',
     inboxes: 'Inboxes',
     invitations: 'Invitations',
@@ -112,6 +113,31 @@ export default {
       label: 'Attach files',
       remove: 'Remove {name}',
     },
+  },
+
+  cannedResponses: {
+    title: 'Saved replies',
+    insert: 'Saved replies',
+    search: 'Filter replies…',
+    none: 'No saved replies yet.',
+    shared: 'Shared',
+    mine: 'Mine',
+    ownedBy: 'by {name}',
+    preview: 'Preview',
+    inserting: 'Loading…',
+    add: 'New reply',
+    edit: 'Edit',
+    name: 'Name',
+    shortcode: 'Shortcode',
+    shortcodeHint: 'Optional. Lowercase letters, numbers and hyphens.',
+    body: 'Reply',
+    bodyHint: 'Placeholders: {tokens}',
+    makeShared: 'Share with the whole team',
+    promote: 'Share with team',
+    promoted: 'Shared with the team.',
+    delete: 'Delete',
+    showAll: "Show everyone's replies",
+    failedToRender: 'Could not load that reply.',
   },
 
   composer: {
@@ -207,6 +233,7 @@ export default {
   role: {
     owner: 'Owner',
     admin: 'Admin',
+    savedReplies: 'Saved replies',
     agent: 'Agent',
   },
 }

@@ -61,6 +61,19 @@ export interface MessageAuthor {
   name: string
 }
 
+export interface CannedResponse {
+  id: number
+  name: string
+  shortcode: string | null
+  /** The raw template, placeholders and all. Rendering needs a conversation. */
+  body: string
+  shared: boolean
+  /** Present on the admin listing; null for shared ones. */
+  owner_name?: string | null
+  editable: boolean
+  promotable: boolean
+}
+
 /** One interval a tenant is open, in their own local time. */
 export interface BusinessHour {
   /** 0 = Sunday, matching the API and Carbon. */
