@@ -344,7 +344,12 @@ textarea {
 
 .actions {
   display: flex;
+  /* Centred, because a bare file input is a different height from a button and
+     would otherwise stretch-align and sit high. */
+  align-items: center;
+  gap: 0.75rem;
   justify-content: flex-end;
   margin-top: 0.5rem;
+  flex-wrap: wrap;
 }
 </style>

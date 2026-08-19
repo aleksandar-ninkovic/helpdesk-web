@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import AppButton from '@/components/ui/AppButton.vue'
 import CannedResponseMenu from '@/components/conversations/CannedResponseMenu.vue'
 import { useCannedResponsesStore } from '@/stores/cannedResponses'
 import type { CannedResponse } from '@/types/helpdesk'
@@ -63,9 +64,9 @@ async function choose(reply: CannedResponse): Promise<void> {
     <!-- Kept alongside the slash command. The shortcut is for agents who
          already know the shortcode; this button is how anyone finds out there
          are saved replies at all. -->
-    <button type="button" class="toggle" :aria-expanded="open" @click="open = !open">
+    <AppButton :aria-expanded="open" @click="open = !open">
       {{ $t('cannedResponses.insert') }}
-    </button>
+    </AppButton>
 
     <div v-if="open" class="anchor">
       <input
@@ -90,11 +91,6 @@ async function choose(reply: CannedResponse): Promise<void> {
 <style scoped>
 .picker {
   position: relative;
-}
-
-.toggle {
-  font-size: 0.8125rem;
-  padding: 0.3rem 0.5rem;
 }
 
 /* Above the composer rather than below: the composer sits at the bottom of the
