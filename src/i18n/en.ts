@@ -118,7 +118,7 @@ export default {
 
   tags: {
     title: 'Tags',
-    add: '+ tag',
+    add: 'Add tag',
     search: 'Find or create…',
     create: 'Create "{name}"',
     remove: 'Remove {name}',

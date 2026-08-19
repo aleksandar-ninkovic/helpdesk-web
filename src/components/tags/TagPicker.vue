@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import AppButton from '@/components/ui/AppButton.vue'
 import { useTagsStore } from '@/stores/tags'
 import type { Tag } from '@/types/helpdesk'
 
@@ -86,9 +87,9 @@ async function detach(tag: Tag): Promise<void> {
     </span>
 
     <div class="add">
-      <button type="button" class="open" :aria-expanded="open" @click="open = !open">
+      <AppButton :aria-expanded="open" @click="open = !open">
         {{ $t('tags.add') }}
-      </button>
+      </AppButton>
 
       <div v-if="open" class="panel menu">
         <input
@@ -137,36 +138,34 @@ async function detach(tag: Tag): Promise<void> {
   gap: 0.35rem;
 }
 
+/* Tinted with the brand colour rather than grey. Grey is what this UI uses
+   for de-emphasis, and a tag is a deliberate label on the record — the same
+   treatment search highlights get, for the same reason. */
 .tag {
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  padding: 0.1rem 0.2rem 0.1rem 0.45rem;
+  padding: 0.15rem 0.25rem 0.15rem 0.5rem;
   border-radius: 999px;
   font-size: 0.75rem;
-  background: var(--color-background-mute);
-  color: var(--color-text-dim);
+  background: color-mix(in srgb, var(--brand) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand) 32%, transparent);
+  color: var(--color-heading);
 }
 
-.detach,
-.open {
+.detach {
   border: 0;
   background: none;
   cursor: pointer;
-  color: var(--color-text-dim);
-  padding: 0 0.2rem;
+  color: inherit;
+  opacity: 0.7;
+  padding: 0 0.15rem;
   font-size: 0.9rem;
   line-height: 1;
 }
 
-.open {
-  font-size: 0.75rem;
-  text-decoration: underline;
-}
-
-.detach:hover,
-.open:hover {
-  color: var(--color-heading);
+.detach:hover {
+  opacity: 1;
 }
 
 .add {

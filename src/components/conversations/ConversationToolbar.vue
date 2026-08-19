@@ -86,15 +86,18 @@ const assignee = computed({
 </template>
 
 <style scoped>
-.toolbar-tags {
-  margin-top: 0.5rem;
-}
-
 .toolbar {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  padding: 0.75rem;
+  /* No bottom padding or border: the tags row below is part of the same block
+     and carries both, so the two line up on the same left edge instead of the
+     tags sitting flush against the pane. */
+  padding: 0.75rem 0.75rem 0;
+}
+
+.toolbar-tags {
+  padding: 0.6rem 0.75rem 0.75rem;
   border-bottom: 1px solid var(--color-border);
 }
 </style>
