@@ -144,7 +144,11 @@ export default {
       name: 'Name',
       namePlaceholder: 'Billing',
       address: 'Address',
-      addressPlaceholder: 'billing@acme.test',
+      // The @ is escaped through literal interpolation: vue-i18n reads a bare
+      // one as its linked-message syntax (@:some.key) and refuses to compile
+      // the message, which takes the whole screen down rather than just the
+      // string. Any message containing an email address needs this.
+      addressPlaceholder: "billing{'@'}acme.test",
       create: 'Create inbox',
       creating: 'Creating…',
       delete: 'Delete',
@@ -153,7 +157,7 @@ export default {
     invitations: {
       title: 'Invitations',
       email: 'Email',
-      emailPlaceholder: 'colleague@example.com',
+      emailPlaceholder: "colleague{'@'}example.com",
       role: 'Role',
       send: 'Send invitation',
       sending: 'Sending…',

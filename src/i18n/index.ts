@@ -14,6 +14,11 @@ import en from './en'
  */
 const i18n = createI18n({
   legacy: false,
+  // Templates use `$t`, which only exists with this on. It defaults to true in
+  // current versions and did not in older ones, so it is set rather than
+  // assumed — the failure is every template rendering nothing, which is a lot
+  // of confusion for one boolean.
+  globalInjection: true,
   locale: 'en',
   fallbackLocale: 'en',
   messages: { en },
