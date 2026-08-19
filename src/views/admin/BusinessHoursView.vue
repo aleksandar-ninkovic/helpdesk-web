@@ -49,13 +49,16 @@ onMounted(async () => {
 watch(
   () => admin.schedule,
   (schedule) => {
-    if (schedule) {
-      timezone.value = schedule.timezone
-      // Copied rather than referenced, so editing the draft doesn't mutate
-      // what the server last told us and leave "unsaved" indistinguishable
-      // from "saved".
-      draft.value = schedule.hours.map((hour) => ({ ...hour }))
-    }
+    if (!schedule) return
+
+    timezone.value = schedule.timezone ?? 'UTC'
+    // Guarded rather than assumed. This runs in a watcher, and a watcher that
+    // throws takes the whole screen down — the same failure mode as an
+    // uncompilable message, and just as invisible until someone opens the page.
+    // Copied rather than referenced, so editing the draft doesn't mutate what
+    // the server last told us and leave "unsaved" indistinguishable from
+    // "saved".
+    draft.value = Array.isArray(schedule.hours) ? schedule.hours.map((hour) => ({ ...hour })) : []
   },
   { immediate: true },
 )
