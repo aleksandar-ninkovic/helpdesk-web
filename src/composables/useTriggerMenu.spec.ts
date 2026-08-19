@@ -144,6 +144,72 @@ describe('useTriggerMenu', () => {
     expect(menu.replaceToken(target, 'ignored').value).toBe('plain text')
   })
 
+  describe('after an explicit dismissal', () => {
+    it('stays closed while the same token is still there', () => {
+      const menu = useTriggerMenu('/')
+
+      menu.detect(field('/ref'))
+      menu.dismiss()
+
+      // The next keystroke fires detection again. Without a memory of the
+      // dismissal it reopens over the same token, and Escape appears to do
+      // nothing at all.
+      menu.detect(field('/ref'))
+
+      expect(menu.active.value).toBe(false)
+    })
+
+    it('stays closed as the same token is typed further', () => {
+      const menu = useTriggerMenu('/')
+
+      menu.detect(field('/re'))
+      menu.dismiss()
+      menu.detect(field('/ref'))
+
+      expect(menu.active.value).toBe(false)
+    })
+
+    it('opens again for a trigger somewhere else', () => {
+      const menu = useTriggerMenu('/')
+
+      menu.detect(field('/ref'))
+      menu.dismiss()
+
+      // A new trigger later in the message is a new intention, and the
+      // earlier dismissal has nothing to say about it.
+      menu.detect(field('/ref no thanks /del'))
+
+      expect(menu.active.value).toBe(true)
+      expect(menu.query.value).toBe('del')
+    })
+
+    it('opens again once the dismissed trigger is deleted and retyped', () => {
+      const menu = useTriggerMenu('/')
+
+      menu.detect(field('Hi /ref'))
+      menu.dismiss()
+
+      menu.detect(field('Hi '))
+      menu.detect(field('Hi /ref'))
+
+      // Same position, but the trigger went away in between — which is the
+      // user starting over rather than ignoring their own dismissal.
+      expect(menu.active.value).toBe(true)
+    })
+
+    it('does not suppress anything when it closes on its own', () => {
+      const menu = useTriggerMenu('/')
+
+      menu.detect(field('/ref'))
+      // A space closes it, but that is not the user dismissing it.
+      menu.detect(field('/ref '))
+      expect(menu.active.value).toBe(false)
+
+      menu.detect(field('/ref'))
+      expect(menu.active.value).toBe(true)
+    })
+  })
+
   it('works with a different trigger character', () => {
     // The point of the composable: @mentions are this with another character
     // and another list.

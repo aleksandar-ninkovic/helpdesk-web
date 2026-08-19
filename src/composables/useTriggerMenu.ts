@@ -31,6 +31,17 @@ export function useTriggerMenu(trigger: string, options: { maxQuery?: number } =
 
   /** Where the trigger character sits, or -1 when the menu is closed. */
   const start = ref(-1)
+
+  /**
+   * A trigger position the user dismissed, or -1.
+   *
+   * Without this, Escape does nothing observable: closing the menu is
+   * immediately undone by the next caret event, which sees the same token
+   * still sitting there and reopens it. Remembering *which* token was
+   * dismissed keeps it closed for that one while leaving a later trigger free
+   * to open normally.
+   */
+  const dismissedAt = ref(-1)
   const query = ref('')
   const highlighted = ref(0)
   const count = ref(0)
@@ -48,15 +59,29 @@ export function useTriggerMenu(trigger: string, options: { maxQuery?: number } =
     const at = before.lastIndexOf(trigger)
 
     if (at === -1) {
-      return dismiss()
+      // No trigger left in front of the caret, so a dismissal has nothing to
+      // refer to any more. Deleting the character and typing it again is
+      // starting over, not ignoring your own Escape.
+      dismissedAt.value = -1
+
+      return close()
     }
+
+    // Explicitly dismissed and still the same token, so leave it closed. Any
+    // other trigger position means this is a different one and the previous
+    // dismissal has nothing to say about it.
+    if (at === dismissedAt.value) {
+      return close()
+    }
+
+    dismissedAt.value = -1
 
     // Only at the start of a line or after a space. Without this, every URL
     // and every "24/7" opens the menu.
     const preceding = at === 0 ? '' : (before[at - 1] ?? '')
 
     if (preceding !== '' && !/\s/.test(preceding)) {
-      return dismiss()
+      return close()
     }
 
     const token = before.slice(at + trigger.length)
@@ -64,17 +89,28 @@ export function useTriggerMenu(trigger: string, options: { maxQuery?: number } =
     // A space ends the token: the user has moved on and is writing prose.
     // The length cap catches the case where they never typed one.
     if (/\s/.test(token) || token.length > maxQuery) {
-      return dismiss()
+      return close()
     }
 
     start.value = at
     query.value = token
   }
 
-  function dismiss(): void {
+  /** Closes the menu without remembering anything — nothing to show, for now. */
+  function close(): void {
     start.value = -1
     query.value = ''
     highlighted.value = 0
+  }
+
+  /**
+   * Closes it because the user asked, and remembers the token so the next
+   * keystroke doesn't reopen it over the same one.
+   */
+  function dismiss(): void {
+    dismissedAt.value = start.value
+
+    close()
   }
 
   /** Told by the consumer how many options it is showing, to bound the cursor. */
@@ -110,7 +146,10 @@ export function useTriggerMenu(trigger: string, options: { maxQuery?: number } =
     const value = field.value.slice(0, start.value) + replacement + field.value.slice(caret)
     const position = start.value + replacement.length
 
-    dismiss()
+    // close(), not dismiss(): the token is gone, so there is nothing to
+    // suppress — and suppressing this position would silence a later trigger
+    // that happened to land on it.
+    close()
 
     return { value, caret: position }
   }
