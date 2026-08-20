@@ -146,3 +146,37 @@ export interface Paginated<T> {
   data: T[]
   meta?: { current_page: number; last_page: number; total: number }
 }
+
+/**
+ * The fourteen things the audit log records. Kept in step with the API's
+ * AuditAction enum by hand — a value arriving that isn't here renders as its
+ * own string rather than breaking, which is the failure worth having.
+ */
+export type AuditAction =
+  | 'user.role_changed'
+  | 'user.deactivated'
+  | 'user.reactivated'
+  | 'invitation.issued'
+  | 'invitation.revoked'
+  | 'invitation.accepted'
+  | 'inbox.created'
+  | 'inbox.updated'
+  | 'inbox.deleted'
+  | 'tag.deleted'
+  | 'tag.merged'
+  | 'business_hours.updated'
+  | 'canned_response.promoted'
+  | 'canned_response.deleted'
+
+export interface AuditEntry {
+  id: number
+  action: AuditAction
+  /** Null when the system acted, or when the actor no longer exists. */
+  actor: { id: number; name: string } | null
+  /** The morph alias — 'user', 'inbox', 'tag' — not a class name. */
+  subject_type: string | null
+  subject_id: number | null
+  /** Ids, enum values and counts. Never a name or an address, by design. */
+  meta: Record<string, unknown> | null
+  created_at: string
+}

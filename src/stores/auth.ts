@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import api, { ensureCsrfCookie } from '@/lib/api'
 import type { UserRole } from '@/types/helpdesk'
 import { useAdminStore } from '@/stores/admin'
+import { useAuditLogStore } from '@/stores/auditLog'
 import { useCannedResponsesStore } from '@/stores/cannedResponses'
 import { useConversationsStore } from '@/stores/conversations'
 import { useLookupsStore } from '@/stores/lookups'
@@ -77,6 +78,7 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
 
     useAdminStore().reset()
+    useAuditLogStore().reset()
     useCannedResponsesStore().reset()
     useConversationsStore().reset()
     useTagsStore().reset()

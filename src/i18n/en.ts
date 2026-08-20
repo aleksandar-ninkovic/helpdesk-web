@@ -63,6 +63,7 @@ export default {
     invitations: 'Invitations',
     businessHours: 'Business hours',
     tags: 'Tags',
+    auditLog: 'Audit log',
     theme: {
       auto: 'Auto',
       light: 'Light',
@@ -206,8 +207,7 @@ export default {
     businessHours: {
       title: 'Business hours',
       timezone: 'Timezone',
-      timezoneHint:
-        'Hours are local to this timezone. Daylight saving is handled automatically.',
+      timezoneHint: 'Hours are local to this timezone. Daylight saving is handled automatically.',
       openNow: 'Open right now.',
       closedNow: 'Closed right now.',
       closed: 'Closed',
@@ -233,6 +233,41 @@ export default {
       none: 'No invitations waiting to be accepted.',
       expires: 'Expires',
       revoke: 'Revoke',
+    },
+    auditLog: {
+      title: 'Audit log',
+      hint: 'Who changed access or configuration, and when. Entries are never edited or removed.',
+      none: 'Nothing has been recorded yet.',
+      filter: 'Show',
+      all: 'Everything',
+      system: 'System',
+      loadMore: 'Load older',
+      showing: 'Showing {count} of {total}',
+      subject: 'on {type} #{id}',
+      // Each action gets a written label rather than the stored value under a
+      // CSS capitalize. That shortcut put the raw enum on screen once already,
+      // which made the English the database value by accident.
+      //
+      // Keyed in camelCase, not by the action value. vue-i18n splits a key
+      // path on dots, so a literal 'user.role_changed' key is looked up as
+      // actions → user → role_changed, finds nothing, and renders the path —
+      // which is the raw enum again, by a different route. The view converts.
+      actions: {
+        userRoleChanged: 'Changed a role',
+        userDeactivated: 'Deactivated someone',
+        userReactivated: 'Reactivated someone',
+        invitationIssued: 'Invited someone',
+        invitationRevoked: 'Revoked an invitation',
+        invitationAccepted: 'Accepted an invitation',
+        inboxCreated: 'Created an inbox',
+        inboxUpdated: 'Changed an inbox',
+        inboxDeleted: 'Deleted an inbox',
+        tagDeleted: 'Deleted a tag',
+        tagMerged: 'Merged tags',
+        businessHoursUpdated: 'Changed business hours',
+        cannedResponsePromoted: 'Shared a saved reply',
+        cannedResponseDeleted: 'Deleted a saved reply',
+      },
     },
   },
 

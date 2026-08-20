@@ -72,6 +72,12 @@ const router = createRouter({
       meta: { requiresAuth: true, requiresFullAccess: true },
     },
     {
+      path: '/admin/audit-log',
+      name: 'admin.auditLog',
+      component: () => import('../views/admin/AuditLogView.vue'),
+      meta: { requiresAuth: true, requiresFullAccess: true },
+    },
+    {
       // The token is the credential; the view resolves it before showing
       // anything.
       path: '/invitations/:token',

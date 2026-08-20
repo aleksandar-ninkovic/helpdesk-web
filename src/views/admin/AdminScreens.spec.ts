@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import AuditLogView from '@/views/admin/AuditLogView.vue'
 import BusinessHoursView from '@/views/admin/BusinessHoursView.vue'
 import CannedResponsesView from '@/views/CannedResponsesView.vue'
 import InboxesView from '@/views/admin/InboxesView.vue'
@@ -38,7 +39,11 @@ describe('admin screens render', () => {
     api.get.mockImplementation((url: string) =>
       Promise.resolve(
         url === '/api/business-hours'
-          ? { data: { data: { timezone: 'UTC', hours: [], open_now: false, next_opening_at: null } } }
+          ? {
+              data: {
+                data: { timezone: 'UTC', hours: [], open_now: false, next_opening_at: null },
+              },
+            }
           : { data: { data: [] } },
       ),
     )
@@ -50,6 +55,7 @@ describe('admin screens render', () => {
     ['Inboxes', InboxesView],
     ['Business hours', BusinessHoursView],
     ['Tags', TagsView],
+    ['Audit log', AuditLogView],
     ['Saved replies', CannedResponsesView],
   ] as const
 
