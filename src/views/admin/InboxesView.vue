@@ -12,6 +12,7 @@ const admin = useAdminStore()
 
 const name = ref('')
 const address = ref('')
+const savedSignatureFor = ref<number | null>(null)
 const creating = ref(false)
 
 onMounted(admin.loadAll)
@@ -27,6 +28,18 @@ async function create() {
   }
 
   creating.value = false
+}
+
+/**
+ * Saved on blur rather than on every keystroke: a signature is a paragraph,
+ * and a request per character would be one per character.
+ */
+async function saveSignature(inbox: Inbox, value: string): Promise<void> {
+  // Empty means "no signature", not "a signature that is blank" — the column
+  // is nullable and the API treats the two differently.
+  const ok = await admin.setInboxSignature(inbox, value.trim() === '' ? null : value)
+
+  savedSignatureFor.value = ok ? inbox.id : null
 }
 
 function isMember(inbox: Inbox, userId: number): boolean {
@@ -99,6 +112,19 @@ function staffable() {
           <AppButton @click="admin.deleteInbox(inbox)">{{ $t('admin.inboxes.delete') }}</AppButton>
         </header>
 
+        <details class="signature">
+          <summary>{{ $t('admin.inboxes.signature') }}</summary>
+          <p class="muted small">{{ $t('admin.inboxes.signatureHint') }}</p>
+          <textarea
+            :value="inbox.signature ?? ''"
+            rows="4"
+            maxlength="2000"
+            :placeholder="$t('admin.inboxes.signaturePlaceholder')"
+            @change="saveSignature(inbox, ($event.target as HTMLTextAreaElement).value)"
+          ></textarea>
+          <p v-if="savedSignatureFor === inbox.id" class="muted small">{{ $t('common.saved') }}</p>
+        </details>
+
         <p class="muted">{{ $t('admin.inboxes.members') }}</p>
 
         <div class="members">
@@ -140,6 +166,27 @@ function staffable() {
 
 .inbox header span {
   margin-left: 0.5rem;
+}
+
+.signature {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.signature summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+}
+
+.signature textarea {
+  width: 100%;
+  /* Without this a textarea refuses to shrink below its cols attribute and
+     pushes the panel wider than the page. */
+  min-width: 0;
+  font-family: inherit;
+}
+
+.small {
+  font-size: 0.75rem;
 }
 
 .members {

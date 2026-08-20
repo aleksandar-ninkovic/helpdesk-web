@@ -21,6 +21,8 @@ export interface Inbox {
   name: string
   channel: string
   address: string
+  /** The raw template, tokens and all. Rendering needs a conversation. */
+  signature?: string | null
   /** Only loaded by the admin screen; the conversation filter has no use for it. */
   members?: Array<{ id: number; name: string }>
 }
@@ -153,11 +155,6 @@ export interface Paginated<T> {
 }
 
 /**
- * The fourteen things the audit log records. Kept in step with the API's
- * AuditAction enum by hand — a value arriving that isn't here renders as its
- * own string rather than breaking, which is the failure worth having.
- */
-/**
  * The tenant's own published contact details — what a signature tells a
  * customer. Organisational, not personal, which is why these are safe to
  * render into outbound mail where a staff phone number is not.
@@ -173,6 +170,11 @@ export interface TenantProfile {
   address: string | null
 }
 
+/**
+ * What the audit log records. Kept in step with the API's AuditAction enum by
+ * hand — a value arriving that isn't here renders as its own string rather
+ * than breaking, which is the failure worth having.
+ */
 export type AuditAction =
   | 'user.role_changed'
   | 'user.deactivated'
@@ -186,6 +188,7 @@ export type AuditAction =
   | 'tag.deleted'
   | 'tag.merged'
   | 'business_hours.updated'
+  | 'tenant.profile_updated'
   | 'canned_response.promoted'
   | 'canned_response.deleted'
 

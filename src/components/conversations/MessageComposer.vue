@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import api from '@/lib/api'
 import AppButton from '@/components/ui/AppButton.vue'
 import CannedResponseMenu from '@/components/conversations/CannedResponseMenu.vue'
 import CannedResponsePicker from '@/components/conversations/CannedResponsePicker.vue'
@@ -15,6 +16,28 @@ const emit = defineEmits<{
 
 const body = ref('')
 const visibility = ref<MessageVisibility>('public')
+
+/**
+ * What the inbox will append, already rendered for this conversation.
+ *
+ * Fetched rather than assembled here: the tokens resolve against the contact,
+ * the inbox and the agent, and a second implementation in the browser would be
+ * a second thing to keep in step with the renderer.
+ */
+const signature = ref<string | null>(null)
+
+onMounted(async () => {
+  try {
+    const { data } = await api.get<{ data: { signature: string | null } }>(
+      `/api/conversations/${props.conversationId}/signature`,
+    )
+    signature.value = data.data.signature
+  } catch {
+    // A preview is a courtesy: failing to load one must not stop anyone
+    // replying.
+    signature.value = null
+  }
+})
 const sending = ref(false)
 const files = ref<File[]>([])
 const fileInput = ref<HTMLInputElement | null>(null)
@@ -208,6 +231,14 @@ defineExpose({ reset, finish })
       ></textarea>
     </div>
 
+    <!-- Shown only for a public reply, because that is the only thing it is
+         appended to. An agent who cannot see the sign-off cannot notice it is
+         wrong, and it lands in the stored message rather than in a draft. -->
+    <p v-if="visibility === 'public' && signature" class="muted signature">
+      <span class="label">{{ $t('composer.signature') }}</span>
+      <span class="body">{{ signature }}</span>
+    </p>
+
     <p v-if="errors.body" class="error">{{ errors.body[0] }}</p>
 
     <ul v-if="files.length" class="picked">
@@ -253,6 +284,26 @@ defineExpose({ reset, finish })
 </template>
 
 <style scoped>
+.signature {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+  display: flex;
+  gap: 0.5rem;
+  /* minmax-free because it is a flex row: the label stays put and the body
+     takes what is left, wrapping rather than widening the composer. */
+  align-items: baseline;
+}
+
+.signature .label {
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+.signature .body {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .picked {
   margin: 0.4rem 0 0;
   padding: 0;

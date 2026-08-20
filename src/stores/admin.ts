@@ -159,6 +159,14 @@ export const useAdminStore = defineStore('admin', () => {
     })
   }
 
+  /** The sign-off appended to public replies from this inbox. */
+  function setInboxSignature(inbox: Inbox, signature: string | null): Promise<boolean> {
+    return attempt(async () => {
+      await api.patch(`/api/inboxes/${inbox.id}`, { signature })
+      await loadInboxes()
+    })
+  }
+
   function deleteInbox(inbox: Inbox): Promise<boolean> {
     return attempt(async () => {
       await api.delete(`/api/inboxes/${inbox.id}`)
@@ -191,6 +199,7 @@ export const useAdminStore = defineStore('admin', () => {
     revokeInvitation,
     createInbox,
     setInboxMembers,
+    setInboxSignature,
     deleteInbox,
     loadSchedule,
     saveSchedule,

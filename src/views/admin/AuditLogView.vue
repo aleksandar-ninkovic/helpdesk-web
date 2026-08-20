@@ -22,6 +22,7 @@ const ACTIONS: AuditAction[] = [
   'tag.deleted',
   'tag.merged',
   'business_hours.updated',
+  'tenant.profile_updated',
   'canned_response.promoted',
   'canned_response.deleted',
 ]

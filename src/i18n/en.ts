@@ -172,6 +172,7 @@ export default {
     addNote: 'Add note',
     sending: 'Sending…',
     failed: 'Could not post that message.',
+    signature: 'Signed:',
   },
 
   admin: {
@@ -205,6 +206,13 @@ export default {
       creating: 'Creating…',
       delete: 'Delete',
       members: 'Agents who work this inbox',
+      signature: 'Signature',
+      signatureHint:
+        'Appended to every public reply from this inbox. Internal notes never get one. Placeholders work here.',
+      // Braces escaped as literals. A bare {name} here would be interpolated
+      // and render as nothing — and the whole point of this string is to show
+      // what a token looks like.
+      signaturePlaceholder: "— {'{{agent.first_name}}'}, {'{{tenant.name}}'}",
     },
     businessHours: {
       title: 'Business hours',
@@ -281,6 +289,7 @@ export default {
         tagDeleted: 'Deleted a tag',
         tagMerged: 'Merged tags',
         businessHoursUpdated: 'Changed business hours',
+        tenantProfileUpdated: 'Changed company details',
         cannedResponsePromoted: 'Shared a saved reply',
         cannedResponseDeleted: 'Deleted a saved reply',
       },
