@@ -37,8 +37,13 @@ export type UserRole = 'owner' | 'admin' | 'agent' | 'platform_admin'
 export interface TenantUser {
   id: number
   name: string
+  /** Both null until someone fills them in; the API falls back to splitting `name`. */
+  first_name?: string | null
+  last_name?: string | null
   /** Absent from the assignee picker's payload, present on the admin screen. */
   email?: string
+  /** Staff reaching each other. Never rendered to a contact — there is no token for it. */
+  phone?: string | null
   role: UserRole
   /** Non-null means they can no longer sign in, but keep their name on history. */
   deactivated_at?: string | null
@@ -152,6 +157,22 @@ export interface Paginated<T> {
  * AuditAction enum by hand — a value arriving that isn't here renders as its
  * own string rather than breaking, which is the failure worth having.
  */
+/**
+ * The tenant's own published contact details — what a signature tells a
+ * customer. Organisational, not personal, which is why these are safe to
+ * render into outbound mail where a staff phone number is not.
+ */
+export interface TenantProfile {
+  name: string
+  legal_name: string | null
+  /** legal_name, falling back to name. Resolved server-side so callers agree. */
+  public_name: string
+  support_email: string | null
+  support_phone: string | null
+  website_url: string | null
+  address: string | null
+}
+
 export type AuditAction =
   | 'user.role_changed'
   | 'user.deactivated'

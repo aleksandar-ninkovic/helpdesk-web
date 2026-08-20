@@ -12,9 +12,19 @@ import { useTagsStore } from '@/stores/tags'
 export interface User {
   id: number
   name: string
+  first_name?: string | null
+  last_name?: string | null
   email: string
+  phone?: string | null
   /** Already returned by /api/user; needed to decide who sees the admin area. */
   role: UserRole
+}
+
+export interface ProfileDraft {
+  name: string
+  first_name: string | null
+  last_name: string | null
+  phone: string | null
 }
 
 export const useAuthStore = defineStore('auth', () => {
@@ -32,6 +42,24 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = null
     } finally {
       initialized.value = true
+    }
+  }
+
+  /**
+   * Someone editing their own details.
+   *
+   * The response replaces `user` rather than the caller patching fields in:
+   * the header renders `user.name`, and a save that left it stale would look
+   * like the save had not worked.
+   */
+  async function updateProfile(draft: ProfileDraft): Promise<boolean> {
+    try {
+      const { data } = await api.patch<{ data: User }>('/api/profile', draft)
+      user.value = data.data
+
+      return true
+    } catch {
+      return false
     }
   }
 
@@ -91,5 +119,14 @@ export const useAuthStore = defineStore('auth', () => {
     forgetSession()
   }
 
-  return { user, initialized, fetchUser, login, acceptInvitation, logout, forgetSession }
+  return {
+    user,
+    initialized,
+    fetchUser,
+    updateProfile,
+    login,
+    acceptInvitation,
+    logout,
+    forgetSession,
+  }
 })

@@ -7,6 +7,7 @@ import type {
   BusinessSchedule,
   Inbox,
   Invitation,
+  TenantProfile,
   TenantUser,
   UserRole,
 } from '@/types/helpdesk'
@@ -27,6 +28,7 @@ export const useAdminStore = defineStore('admin', () => {
   const invitations = ref<Invitation[]>([])
   const inboxes = ref<Inbox[]>([])
   const schedule = ref<BusinessSchedule | null>(null)
+  const tenantProfile = ref<TenantProfile | null>(null)
 
   const loading = ref(false)
   const errors = ref<ValidationErrors>({})
@@ -67,6 +69,19 @@ export const useAdminStore = defineStore('admin', () => {
         hours,
       })
       schedule.value = data.data
+    })
+  }
+
+  /** The tenant's published contact details — what a signature tells a customer. */
+  async function loadTenantProfile(): Promise<void> {
+    const { data } = await api.get<{ data: TenantProfile }>('/api/tenant/profile')
+    tenantProfile.value = data.data
+  }
+
+  function saveTenantProfile(draft: Partial<TenantProfile>): Promise<boolean> {
+    return attempt(async () => {
+      const { data } = await api.put<{ data: TenantProfile }>('/api/tenant/profile', draft)
+      tenantProfile.value = data.data
     })
   }
 
@@ -157,6 +172,7 @@ export const useAdminStore = defineStore('admin', () => {
     invitations.value = []
     inboxes.value = []
     schedule.value = null
+    tenantProfile.value = null
     errors.value = {}
   }
 
@@ -165,6 +181,7 @@ export const useAdminStore = defineStore('admin', () => {
     invitations,
     inboxes,
     schedule,
+    tenantProfile,
     loading,
     errors,
     loadAll,
@@ -177,6 +194,8 @@ export const useAdminStore = defineStore('admin', () => {
     deleteInbox,
     loadSchedule,
     saveSchedule,
+    loadTenantProfile,
+    saveTenantProfile,
     reset,
   }
 })

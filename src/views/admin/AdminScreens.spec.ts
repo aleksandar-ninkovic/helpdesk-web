@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import AuditLogView from '@/views/admin/AuditLogView.vue'
+import CompanyView from '@/views/admin/CompanyView.vue'
+import ProfileView from '@/views/ProfileView.vue'
 import BusinessHoursView from '@/views/admin/BusinessHoursView.vue'
 import CannedResponsesView from '@/views/CannedResponsesView.vue'
 import InboxesView from '@/views/admin/InboxesView.vue'
@@ -44,7 +46,21 @@ describe('admin screens render', () => {
                 data: { timezone: 'UTC', hours: [], open_now: false, next_opening_at: null },
               },
             }
-          : { data: { data: [] } },
+          : url === '/api/tenant/profile'
+            ? {
+                data: {
+                  data: {
+                    name: 'Acme',
+                    legal_name: null,
+                    public_name: 'Acme',
+                    support_email: null,
+                    support_phone: null,
+                    website_url: null,
+                    address: null,
+                  },
+                },
+              }
+            : { data: { data: [] } },
       ),
     )
   })
@@ -56,6 +72,8 @@ describe('admin screens render', () => {
     ['Business hours', BusinessHoursView],
     ['Tags', TagsView],
     ['Audit log', AuditLogView],
+    ['Company', CompanyView],
+    ['Profile', ProfileView],
     ['Saved replies', CannedResponsesView],
   ] as const
 

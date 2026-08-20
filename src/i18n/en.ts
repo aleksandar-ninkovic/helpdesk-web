@@ -63,7 +63,9 @@ export default {
     invitations: 'Invitations',
     businessHours: 'Business hours',
     tags: 'Tags',
+    company: 'Company',
     auditLog: 'Audit log',
+    profile: 'Your profile',
     theme: {
       auto: 'Auto',
       light: 'Light',
@@ -234,6 +236,20 @@ export default {
       expires: 'Expires',
       revoke: 'Revoke',
     },
+    company: {
+      title: 'Company details',
+      // The braces are escaped through literal interpolation. vue-i18n reads a
+      // bare {tenant} as a named placeholder and renders it as nothing, which
+      // is how a sentence about placeholders loses the placeholder it names.
+      hint: "How customers are told to reach you. These fill the {'{{tenant.*}}'} placeholders in signatures and saved replies.",
+      legalName: 'Public name',
+      legalNameHint: 'Left empty, replies sign off as "{name}".',
+      supportEmail: 'Support email',
+      supportPhone: 'Support phone',
+      website: 'Website',
+      websiteHint: 'Include https://, or the link will not work in a customer\u2019s mail client.',
+      address: 'Address',
+    },
     auditLog: {
       title: 'Audit log',
       hint: 'Who changed access or configuration, and when. Entries are never edited or removed.',
@@ -269,6 +285,20 @@ export default {
         cannedResponseDeleted: 'Deleted a saved reply',
       },
     },
+  },
+
+  profile: {
+    title: 'Your profile',
+    hint: 'Your name as colleagues and customers see it, and how the team reaches you.',
+    name: 'Display name',
+    nameHint: 'Shown on your messages and in the audit log.',
+    firstName: 'First name',
+    lastName: 'Last name',
+    partsHint:
+      'Used by signatures and saved replies. Left empty, your display name is split at the first space.',
+    phone: 'Phone',
+    phoneHint: 'Visible to colleagues only. It is never shown to customers and has no placeholder.',
+    failed: 'Those details could not be saved.',
   },
 
   status: {

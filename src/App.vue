@@ -49,7 +49,9 @@ async function onLogout() {
       <ThemeToggle />
 
       <template v-if="auth.user">
-        <span class="muted">{{ auth.user.name }}</span>
+        <RouterLink class="muted" :to="{ name: 'profile' }" :title="$t('nav.profile')">{{
+          auth.user.name
+        }}</RouterLink>
         <AppButton @click="onLogout">{{ $t('auth.logout') }}</AppButton>
       </template>
     </header>

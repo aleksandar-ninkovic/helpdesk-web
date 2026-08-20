@@ -9,6 +9,7 @@ import { RouterLink } from 'vue-router'
     <RouterLink :to="{ name: 'admin.inboxes' }">{{ $t('nav.inboxes') }}</RouterLink>
     <RouterLink :to="{ name: 'admin.businessHours' }">{{ $t('nav.businessHours') }}</RouterLink>
     <RouterLink :to="{ name: 'admin.tags' }">{{ $t('nav.tags') }}</RouterLink>
+    <RouterLink :to="{ name: 'admin.company' }">{{ $t('nav.company') }}</RouterLink>
     <RouterLink :to="{ name: 'admin.auditLog' }">{{ $t('nav.auditLog') }}</RouterLink>
   </nav>
 </template>

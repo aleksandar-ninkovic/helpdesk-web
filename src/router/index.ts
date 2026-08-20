@@ -72,6 +72,20 @@ const router = createRouter({
       meta: { requiresAuth: true, requiresFullAccess: true },
     },
     {
+      // Not under /admin: it is your own profile, not administration, and any
+      // agent has one.
+      path: '/profile',
+      name: 'profile',
+      component: () => import('../views/ProfileView.vue'),
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/admin/company',
+      name: 'admin.company',
+      component: () => import('../views/admin/CompanyView.vue'),
+      meta: { requiresAuth: true, requiresFullAccess: true },
+    },
+    {
       path: '/admin/audit-log',
       name: 'admin.auditLog',
       component: () => import('../views/admin/AuditLogView.vue'),
