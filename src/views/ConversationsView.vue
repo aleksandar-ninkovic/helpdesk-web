@@ -54,11 +54,7 @@ function onTagsChanged(tags: Tag[]): void {
   }
 }
 
-async function send(
-  body: string,
-  visibility: MessageVisibility,
-  files: File[],
-): Promise<void> {
+async function send(body: string, visibility: MessageVisibility, files: File[]): Promise<void> {
   const posted = await conversations.reply(body, visibility, files)
 
   // Only clear the box if it actually sent; otherwise the text stays put and
@@ -101,7 +97,9 @@ async function send(
     <section class="pane">
       <p v-if="openId === null" class="muted placeholder">{{ $t('conversations.placeholder') }}</p>
 
-      <p v-else-if="conversations.currentLoading" class="muted placeholder">{{ $t('common.loading') }}</p>
+      <p v-else-if="conversations.currentLoading" class="muted placeholder">
+        {{ $t('common.loading') }}
+      </p>
 
       <p v-else-if="conversations.current === null" class="muted placeholder">
         {{ $t('conversations.notAvailable') }}

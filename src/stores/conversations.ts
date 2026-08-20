@@ -1,11 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 import api from '@/lib/api'
-import {
-  extractValidationErrors,
-  isUnauthenticated,
-  type ValidationErrors,
-} from '@/lib/validation'
+import { extractValidationErrors, isUnauthenticated, type ValidationErrors } from '@/lib/validation'
 import type {
   Conversation,
   ConversationPriority,

@@ -136,7 +136,9 @@ async function toggleAll(): Promise<void> {
       <h1>{{ $t('cannedResponses.title') }}</h1>
 
       <div class="bar">
-        <AppButton variant="primary" @click="startCreate">{{ $t('cannedResponses.add') }}</AppButton>
+        <AppButton variant="primary" @click="startCreate">{{
+          $t('cannedResponses.add')
+        }}</AppButton>
 
         <label v-if="canShare" class="all">
           <input type="checkbox" :checked="showAll" @change="toggleAll" />

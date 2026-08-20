@@ -72,8 +72,16 @@ const assignee = computed({
 <template>
   <div class="toolbar">
     <AppSelect v-model="status" :label="$t('conversations.toolbar.status')" :options="statuses" />
-    <AppSelect v-model="priority" :label="$t('conversations.toolbar.priority')" :options="priorities" />
-    <AppSelect v-model="assignee" :label="$t('conversations.toolbar.assignee')" :options="assignees" />
+    <AppSelect
+      v-model="priority"
+      :label="$t('conversations.toolbar.priority')"
+      :options="priorities"
+    />
+    <AppSelect
+      v-model="assignee"
+      :label="$t('conversations.toolbar.assignee')"
+      :options="assignees"
+    />
   </div>
 
   <TagPicker

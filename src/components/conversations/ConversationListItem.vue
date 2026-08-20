@@ -46,7 +46,11 @@ function when(iso: string | null): string {
 
     <div class="muted line">
       <span class="subject">
-        {{ conversation.contact?.name ?? conversation.contact?.email ?? $t('conversations.unknownContact') }}
+        {{
+          conversation.contact?.name ??
+          conversation.contact?.email ??
+          $t('conversations.unknownContact')
+        }}
         <template v-if="conversation.inbox"> · {{ conversation.inbox.name }}</template>
       </span>
     </div>

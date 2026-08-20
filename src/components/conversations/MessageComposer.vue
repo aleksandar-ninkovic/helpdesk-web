@@ -37,8 +37,7 @@ const suggestions = computed(() => {
 
   return replies.list
     .filter(
-      (reply) =>
-        (reply.shortcode ?? '').includes(term) || reply.name.toLowerCase().includes(term),
+      (reply) => (reply.shortcode ?? '').includes(term) || reply.name.toLowerCase().includes(term),
     )
     .slice(0, 8)
 })
@@ -214,7 +213,12 @@ defineExpose({ reset, finish })
     <ul v-if="files.length" class="picked">
       <li v-for="(file, index) in files" :key="index">
         <span class="name">{{ file.name }}</span>
-        <button type="button" class="remove" :aria-label="$t('message.attachments.remove', { name: file.name })" @click="remove(index)">
+        <button
+          type="button"
+          class="remove"
+          :aria-label="$t('message.attachments.remove', { name: file.name })"
+          @click="remove(index)"
+        >
           ×
         </button>
       </li>
@@ -237,7 +241,11 @@ defineExpose({ reset, finish })
       />
       <AppButton type="submit" variant="primary" :disabled="sending || body.trim() === ''">
         {{
-          sending ? $t('composer.sending') : visibility === 'internal' ? $t('composer.addNote') : $t('composer.send')
+          sending
+            ? $t('composer.sending')
+            : visibility === 'internal'
+              ? $t('composer.addNote')
+              : $t('composer.send')
         }}
       </AppButton>
     </div>

@@ -29,7 +29,9 @@ const saved = ref(false)
  * be rejected there rather than silently stored.
  */
 const timezones = computed(() =>
-  typeof Intl.supportedValuesOf === 'function' ? Intl.supportedValuesOf('timeZone') : [timezone.value],
+  typeof Intl.supportedValuesOf === 'function'
+    ? Intl.supportedValuesOf('timeZone')
+    : [timezone.value],
 )
 
 // Sunday first, matching the API's 0-based day numbering so nothing has to be

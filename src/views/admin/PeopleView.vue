@@ -90,7 +90,9 @@ function onRoleChange(user: TenantUser, role: string | number) {
           >
             <td>
               {{ person.name }}
-              <span v-if="person.deactivated_at" class="muted">{{ $t('admin.people.deactivated') }}</span>
+              <span v-if="person.deactivated_at" class="muted">{{
+                $t('admin.people.deactivated')
+              }}</span>
             </td>
             <td class="muted">{{ person.email }}</td>
             <td>
@@ -109,7 +111,11 @@ function onRoleChange(user: TenantUser, role: string | number) {
                 v-if="mayManage(person)"
                 @click="admin.setActive(person, !!person.deactivated_at)"
               >
-                {{ person.deactivated_at ? t('admin.people.reactivate') : t('admin.people.deactivate') }}
+                {{
+                  person.deactivated_at
+                    ? t('admin.people.reactivate')
+                    : t('admin.people.deactivate')
+                }}
               </AppButton>
             </td>
           </tr>

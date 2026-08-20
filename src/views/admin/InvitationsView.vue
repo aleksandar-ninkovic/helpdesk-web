@@ -51,7 +51,12 @@ function when(iso: string): string {
       <form class="invite" @submit.prevent="send">
         <label class="field-label">
           <span>{{ $t('admin.invitations.email') }}</span>
-          <input v-model="email" type="email" required :placeholder="$t('admin.invitations.emailPlaceholder')" />
+          <input
+            v-model="email"
+            type="email"
+            required
+            :placeholder="$t('admin.invitations.emailPlaceholder')"
+          />
         </label>
 
         <AppSelect v-model="role" :label="$t('admin.invitations.role')" :options="roleOptions" />
@@ -85,7 +90,9 @@ function when(iso: string): string {
             <td class="role">{{ invitation.role }}</td>
             <td class="muted">{{ when(invitation.expires_at) }}</td>
             <td>
-              <AppButton @click="admin.revokeInvitation(invitation)">{{ $t('admin.invitations.revoke') }}</AppButton>
+              <AppButton @click="admin.revokeInvitation(invitation)">{{
+                $t('admin.invitations.revoke')
+              }}</AppButton>
             </td>
           </tr>
         </tbody>

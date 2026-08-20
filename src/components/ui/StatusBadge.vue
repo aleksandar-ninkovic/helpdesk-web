@@ -14,7 +14,11 @@ const props = defineProps<{
 // The enum value is the display text, so it has to be looked up rather
 // than shown raw — a capitalised 'resolved' is English, not a label.
 const label = computed(() =>
-  props.status ? t(`status.${props.status}`) : props.priority ? t(`priority.${props.priority}`) : '',
+  props.status
+    ? t(`status.${props.status}`)
+    : props.priority
+      ? t(`priority.${props.priority}`)
+      : '',
 )
 </script>
 

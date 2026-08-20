@@ -19,7 +19,9 @@ onMounted(() => store.load())
 
 /** Everything except the tag being folded away — it cannot merge into itself. */
 const mergeTargets = computed(() =>
-  store.list.filter((tag) => tag.id !== merging.value?.id).map((tag) => ({ value: tag.id, label: tag.name })),
+  store.list
+    .filter((tag) => tag.id !== merging.value?.id)
+    .map((tag) => ({ value: tag.id, label: tag.name })),
 )
 
 function startRename(tag: Tag): void {
@@ -87,9 +89,7 @@ async function submitMerge(): Promise<void> {
 
             <span class="muted count" :class="{ unused: !tag.usage_count }">
               {{
-                tag.usage_count
-                  ? $t('tags.usage', { count: tag.usage_count })
-                  : $t('tags.unused')
+                tag.usage_count ? $t('tags.usage', { count: tag.usage_count }) : $t('tags.unused')
               }}
             </span>
 
@@ -125,7 +125,10 @@ async function submitMerge(): Promise<void> {
             <AppButton @click="cancel">{{ $t('common.cancel') }}</AppButton>
           </form>
 
-          <p v-if="(renaming?.id === tag.id || merging?.id === tag.id) && store.errors.name" class="error">
+          <p
+            v-if="(renaming?.id === tag.id || merging?.id === tag.id) && store.errors.name"
+            class="error"
+          >
             {{ store.errors.name[0] }}
           </p>
           <p v-if="merging?.id === tag.id && store.errors.into" class="error">

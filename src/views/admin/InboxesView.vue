@@ -64,12 +64,22 @@ function staffable() {
       <form class="create" @submit.prevent="create">
         <label class="field-label">
           <span>{{ $t('admin.inboxes.name') }}</span>
-          <input v-model="name" type="text" required :placeholder="$t('admin.inboxes.namePlaceholder')" />
+          <input
+            v-model="name"
+            type="text"
+            required
+            :placeholder="$t('admin.inboxes.namePlaceholder')"
+          />
         </label>
 
         <label class="field-label">
           <span>{{ $t('admin.inboxes.address') }}</span>
-          <input v-model="address" type="email" required :placeholder="$t('admin.inboxes.addressPlaceholder')" />
+          <input
+            v-model="address"
+            type="email"
+            required
+            :placeholder="$t('admin.inboxes.addressPlaceholder')"
+          />
         </label>
 
         <AppButton type="submit" variant="primary" :disabled="creating || name.trim() === ''">
