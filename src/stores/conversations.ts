@@ -45,6 +45,9 @@ export const useConversationsStore = defineStore('conversations', () => {
   const query = ref('')
   const errors = ref<ValidationErrors>({})
 
+  /** Other open threads from the open conversation's contact. */
+  const siblings = ref<Conversation[]>([])
+
   /** Drops empty values so we don't send `?status=` and filter on nothing. */
   function activeFilters(): Record<string, string | number> {
     const params: Record<string, string | number> = {}
@@ -94,6 +97,9 @@ export const useConversationsStore = defineStore('conversations', () => {
     try {
       const { data } = await api.get<{ data: Conversation }>(`/api/conversations/${id}`)
       current.value = data.data
+
+      // Not awaited: the thread should render without waiting on a hint.
+      void loadSiblings(id)
     } catch (error) {
       // A conversation in an inbox you can't reach answers 403, and one from
       // another tenant 404. Both mean the same thing to the UI: not yours.
@@ -112,6 +118,7 @@ export const useConversationsStore = defineStore('conversations', () => {
 
   function close(): void {
     current.value = null
+    siblings.value = []
     errors.value = {}
   }
 
@@ -206,9 +213,57 @@ export const useConversationsStore = defineStore('conversations', () => {
   }
 
   /** Clears everything, so one user's data can't outlive their session. */
+  /**
+   * Other open conversations from the same contact.
+   *
+   * The signal that makes merging discoverable. Loaded per conversation and
+   * cleared when one closes, so an old contact's threads can never be shown
+   * against a new one.
+   */
+  async function loadSiblings(id: number): Promise<void> {
+    siblings.value = []
+
+    try {
+      const { data } = await api.get<{ data: Conversation[] }>(`/api/conversations/${id}/siblings`)
+      siblings.value = data.data
+    } catch {
+      // A hint nobody asked for must not break the screen it appears on.
+      siblings.value = []
+    }
+  }
+
+  /**
+   * Folds the open conversation into another and returns the survivor.
+   *
+   * The caller navigates: after this the current conversation is a tombstone
+   * holding no messages, so staying on it would show an empty thread.
+   */
+  async function mergeInto(winnerId: number): Promise<Conversation | null> {
+    const id = current.value?.id
+
+    if (id === undefined) return null
+
+    errors.value = {}
+
+    try {
+      const { data } = await api.post<{ data: Conversation }>(`/api/conversations/${id}/merge`, {
+        into: winnerId,
+      })
+
+      return data.data
+    } catch (error) {
+      errors.value = extractValidationErrors(error) ?? {
+        general: ['Those conversations could not be merged.'],
+      }
+
+      return null
+    }
+  }
+
   function reset(): void {
     list.value = []
     current.value = null
+    siblings.value = []
     filters.value = { inbox_id: '', status: '', assignee_id: '' }
     // Cleared with everything else: reset() runs on logout, and a search term
     // left behind would show the next person what the last one was looking for.
@@ -225,12 +280,15 @@ export const useConversationsStore = defineStore('conversations', () => {
     query,
     searching,
     errors,
+    siblings,
     loadList,
     clearSearch,
     open,
     close,
     reply,
     update,
+    loadSiblings,
+    mergeInto,
     reset,
   }
 })

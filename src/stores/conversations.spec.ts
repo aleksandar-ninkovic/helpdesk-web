@@ -100,11 +100,16 @@ describe('conversations store', () => {
     const store = useConversationsStore()
     await store.open(7)
 
+    api.get.mockClear()
+
     const ok = await store.reply('On it', 'public')
 
     expect(ok).toBe(true)
     expect(store.current?.messages).toHaveLength(1)
-    expect(api.get).toHaveBeenCalledTimes(1) // no refetch
+    // The point is that *replying* refetches nothing, so the counter is reset
+    // after opening rather than counting every call the store has ever made —
+    // open() legitimately fetches the thread and its sibling hint.
+    expect(api.get).not.toHaveBeenCalled()
   })
 
   it('moves the matching list row when a reply lands', async () => {
@@ -279,5 +284,85 @@ describe('conversations store', () => {
       expect(body).toBeInstanceOf(FormData)
       expect((body as FormData).getAll('attachments[]')).toHaveLength(0)
     })
+  })
+
+  it("loads the contact's other open threads when a conversation opens", async () => {
+    api.get.mockImplementation((url: string) =>
+      Promise.resolve(
+        url.endsWith('/siblings')
+          ? { data: { data: [{ ...conversation, id: 8 }] } }
+          : { data: { data: { ...conversation, messages: [] } } },
+      ),
+    )
+    const store = useConversationsStore()
+
+    await store.open(7)
+    await Promise.resolve()
+
+    // The hint is fetched alongside the thread, not awaited before rendering it.
+    expect(store.siblings.map((row) => row.id)).toEqual([8])
+  })
+
+  it('keeps the thread readable when the sibling hint fails', async () => {
+    api.get.mockImplementation((url: string) =>
+      url.endsWith('/siblings')
+        ? Promise.reject({ isAxiosError: true, response: { status: 500 } })
+        : Promise.resolve({ data: { data: { ...conversation, messages: [] } } }),
+    )
+    const store = useConversationsStore()
+
+    await store.open(7)
+    await Promise.resolve()
+
+    // A hint nobody asked for must not break the screen it appears on.
+    expect(store.current).not.toBeNull()
+    expect(store.siblings).toEqual([])
+  })
+
+  it('clears the sibling hint when the conversation closes', async () => {
+    api.get.mockImplementation((url: string) =>
+      Promise.resolve(
+        url.endsWith('/siblings')
+          ? { data: { data: [{ ...conversation, id: 8 }] } }
+          : { data: { data: { ...conversation, messages: [] } } },
+      ),
+    )
+    const store = useConversationsStore()
+
+    await store.open(7)
+    await Promise.resolve()
+    store.close()
+
+    // Otherwise one contact's threads would be offered against the next.
+    expect(store.siblings).toEqual([])
+  })
+
+  it('merges the open conversation into another and returns the survivor', async () => {
+    api.get.mockResolvedValue({ data: { data: { ...conversation, messages: [] } } })
+    api.post.mockResolvedValue({ data: { data: { ...conversation, id: 8 } } })
+    const store = useConversationsStore()
+    await store.open(7)
+
+    const survivor = await store.mergeInto(8)
+
+    expect(api.post).toHaveBeenCalledWith('/api/conversations/7/merge', { into: 8 })
+    expect(survivor?.id).toBe(8)
+  })
+
+  it('reports a refused merge rather than throwing', async () => {
+    api.get.mockResolvedValue({ data: { data: { ...conversation, messages: [] } } })
+    // The real shape Laravel sends: a 422 always carries a body. A bare
+    // { status: 422 } is not a case the app can meet.
+    api.post.mockRejectedValue({
+      isAxiosError: true,
+      response: { status: 422, data: { message: 'refused', errors: { into: ['Not that one.'] } } },
+    })
+    const store = useConversationsStore()
+    await store.open(7)
+
+    const survivor = await store.mergeInto(8)
+
+    expect(survivor).toBeNull()
+    expect(store.errors.into).toEqual(['Not that one.'])
   })
 })

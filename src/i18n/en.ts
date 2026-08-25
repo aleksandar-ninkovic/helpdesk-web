@@ -92,6 +92,18 @@ export default {
       anyone: 'Anyone',
       unassigned: 'Unassigned',
     },
+    related: {
+      /**
+       * A real plural form rather than "(s)". vue-i18n splits on the pipe and
+       * picks by the count passed as the second argument.
+       */
+      heading:
+        'This contact has another open conversation. | This contact has {count} other open conversations.',
+      merge: 'Merge this one into it',
+      confirm: 'Move every message from this conversation into that one?',
+      yes: 'Merge',
+      merging: 'Merging…',
+    },
     toolbar: {
       status: 'Status',
       priority: 'Priority',

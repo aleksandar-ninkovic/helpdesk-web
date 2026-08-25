@@ -1,17 +1,19 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import ConversationFilters from '@/components/conversations/ConversationFilters.vue'
 import ConversationSearchBar from '@/components/conversations/ConversationSearchBar.vue'
 import ConversationList from '@/components/conversations/ConversationList.vue'
 import ConversationThread from '@/components/conversations/ConversationThread.vue'
 import ConversationToolbar from '@/components/conversations/ConversationToolbar.vue'
 import MessageComposer from '@/components/conversations/MessageComposer.vue'
+import RelatedConversations from '@/components/conversations/RelatedConversations.vue'
 import { useConversationsStore } from '@/stores/conversations'
 import { useLookupsStore } from '@/stores/lookups'
 import type { MessageVisibility, Tag } from '@/types/helpdesk'
 
 const route = useRoute()
+const router = useRouter()
 const conversations = useConversationsStore()
 const lookups = useLookupsStore()
 
@@ -52,6 +54,17 @@ function onTagsChanged(tags: Tag[]): void {
   if (conversations.current) {
     conversations.current.tags = tags
   }
+}
+
+/**
+ * After a merge the open conversation is a tombstone holding no messages, so
+ * the only sensible place to be is the thread that now holds them. The list is
+ * reloaded because the merged-away one has to disappear from it.
+ */
+async function onMerged(winnerId: number): Promise<void> {
+  await router.push({ name: 'conversation', params: { id: winnerId } })
+
+  void conversations.loadList()
 }
 
 async function send(body: string, visibility: MessageVisibility, files: File[]): Promise<void> {
@@ -112,6 +125,8 @@ async function send(body: string, visibility: MessageVisibility, files: File[]):
           @tags-changed="onTagsChanged"
           @update="conversations.update"
         />
+        <RelatedConversations @merged="onMerged" />
+
         <ConversationThread :conversation="conversations.current" />
         <MessageComposer
           ref="composer"
