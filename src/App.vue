@@ -40,7 +40,10 @@ async function onLogout() {
         <RouterLink v-if="canAdminister" :to="{ name: 'admin.people' }">{{
           $t('nav.admin')
         }}</RouterLink>
-        <RouterLink v-else-if="auth.initialized" :to="{ name: 'login' }">{{
+        <!-- Not v-else on the admin check: that showed "Log in" to every
+             signed-in agent, because not being an admin is not the same as
+             not being logged in. -->
+        <RouterLink v-if="auth.initialized && !auth.user" :to="{ name: 'login' }">{{
           $t('auth.login.submit')
         }}</RouterLink>
       </nav>

@@ -365,4 +365,23 @@ describe('conversations store', () => {
     expect(survivor).toBeNull()
     expect(store.errors.into).toEqual(['Not that one.'])
   })
+
+  it('does not report a session ending as a list failure', async () => {
+    const store = useConversationsStore()
+    api.get.mockRejectedValue({ isAxiosError: true, response: { status: 401 } })
+
+    // Logging out resets the filters, which the list view watches, so the
+    // reset fires one last fetch on the way out. That 401 is the session
+    // ending — the interceptor is already redirecting — and letting it throw
+    // put an unhandled rejection in the console on every logout.
+    await expect(store.loadList()).resolves.toBeUndefined()
+    expect(store.listLoading).toBe(false)
+  })
+
+  it('still surfaces a genuine list failure', async () => {
+    const store = useConversationsStore()
+    api.get.mockRejectedValue({ isAxiosError: true, response: { status: 500 } })
+
+    await expect(store.loadList()).rejects.toBeDefined()
+  })
 })

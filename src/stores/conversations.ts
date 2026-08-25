@@ -79,6 +79,14 @@ export const useConversationsStore = defineStore('conversations', () => {
           })
 
       list.value = data.data
+    } catch (error) {
+      // A 401 here is the session ending, not a failure worth reporting: the
+      // interceptor is already redirecting to login. It reaches this watcher
+      // because logging out resets the filters, which the list view watches —
+      // so the reset fires one last fetch on the way out.
+      if (!isUnauthenticated(error)) {
+        throw error
+      }
     } finally {
       listLoading.value = false
     }
