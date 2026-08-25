@@ -75,6 +75,17 @@ export default {
     },
   },
 
+  notifications: {
+    title: 'Notifications',
+    /** Pluralised on the count, so the label reads correctly with one. */
+    open: 'Notifications, nothing new | Notifications, {count} unread',
+    none: 'Nothing new.',
+    replyFrom: '{name} replied',
+    noteFrom: '{name} left a note',
+    mute: 'Mute sound',
+    unmute: 'Unmute',
+  },
+
   conversations: {
     empty: 'Nothing here. Try widening the filters.',
     placeholder: 'Pick a conversation on the left.',
@@ -300,6 +311,7 @@ export default {
         inboxDeleted: 'Deleted an inbox',
         tagDeleted: 'Deleted a tag',
         tagMerged: 'Merged tags',
+        conversationMerged: 'Merged conversations',
         businessHoursUpdated: 'Changed business hours',
         tenantProfileUpdated: 'Changed company details',
         cannedResponsePromoted: 'Shared a saved reply',
@@ -319,6 +331,9 @@ export default {
       'Used by signatures and saved replies. Left empty, your display name is split at the first space.',
     phone: 'Phone',
     phoneHint: 'Visible to colleagues only. It is never shown to customers and has no placeholder.',
+    emailNotifications: 'Also email me about new messages',
+    emailNotificationsHint:
+      'Off by default. Notifications appear in the app; turn this on if you want them in your inbox as well.',
     failed: 'Those details could not be saved.',
   },
 

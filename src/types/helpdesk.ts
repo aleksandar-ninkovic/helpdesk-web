@@ -171,6 +171,22 @@ export interface TenantProfile {
 }
 
 /**
+ * One in-app notification. Named AppNotification because `Notification` is a
+ * DOM global, and shadowing it in a component is a debugging afternoon nobody
+ * needs.
+ */
+export interface AppNotification {
+  id: string
+  conversation_id: number | null
+  subject: string | null
+  author_name: string | null
+  /** 'internal' marks a colleague's note rather than a customer's reply. */
+  visibility: 'public' | 'internal' | null
+  read_at: string | null
+  created_at: string
+}
+
+/**
  * What the audit log records. Kept in step with the API's AuditAction enum by
  * hand — a value arriving that isn't here renders as its own string rather
  * than breaking, which is the failure worth having.
@@ -187,6 +203,7 @@ export type AuditAction =
   | 'inbox.deleted'
   | 'tag.deleted'
   | 'tag.merged'
+  | 'conversation.merged'
   | 'business_hours.updated'
   | 'tenant.profile_updated'
   | 'canned_response.promoted'

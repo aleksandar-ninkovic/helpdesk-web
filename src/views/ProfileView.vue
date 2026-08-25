@@ -9,6 +9,7 @@ const name = ref('')
 const firstName = ref('')
 const lastName = ref('')
 const phone = ref('')
+const emailNotifications = ref(false)
 const saving = ref(false)
 const saved = ref(false)
 const failed = ref(false)
@@ -24,6 +25,7 @@ onMounted(() => {
   firstName.value = auth.user?.first_name ?? ''
   lastName.value = auth.user?.last_name ?? ''
   phone.value = auth.user?.phone ?? ''
+  emailNotifications.value = auth.user?.email_notifications ?? false
 })
 
 async function submit(): Promise<void> {
@@ -38,6 +40,7 @@ async function submit(): Promise<void> {
     first_name: firstName.value || null,
     last_name: lastName.value || null,
     phone: phone.value || null,
+    email_notifications: emailNotifications.value,
   })
 
   saving.value = false
@@ -78,6 +81,16 @@ async function submit(): Promise<void> {
         <!-- Says plainly where this does and does not go. It is the one field
              here a customer must never see. -->
         <span class="muted small">{{ $t('profile.phoneHint') }}</span>
+      </label>
+
+      <label class="check">
+        <input v-model="emailNotifications" type="checkbox" />
+        <span>
+          {{ $t('profile.emailNotifications') }}
+          <!-- Says what the default is and why, so turning it on is a choice
+               rather than a discovery. -->
+          <span class="muted small block">{{ $t('profile.emailNotificationsHint') }}</span>
+        </span>
       </label>
 
       <div class="actions">
@@ -121,6 +134,20 @@ async function submit(): Promise<void> {
 
 .small {
   font-size: 0.75rem;
+}
+
+.block {
+  display: block;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.check input {
+  margin-top: 0.2rem;
 }
 
 .actions {

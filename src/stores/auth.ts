@@ -7,6 +7,7 @@ import { useAuditLogStore } from '@/stores/auditLog'
 import { useCannedResponsesStore } from '@/stores/cannedResponses'
 import { useConversationsStore } from '@/stores/conversations'
 import { useLookupsStore } from '@/stores/lookups'
+import { useNotificationsStore } from '@/stores/notifications'
 import { useTagsStore } from '@/stores/tags'
 
 export interface User {
@@ -16,6 +17,7 @@ export interface User {
   last_name?: string | null
   email: string
   phone?: string | null
+  email_notifications?: boolean
   /** Already returned by /api/user; needed to decide who sees the admin area. */
   role: UserRole
 }
@@ -25,6 +27,7 @@ export interface ProfileDraft {
   first_name: string | null
   last_name: string | null
   phone: string | null
+  email_notifications: boolean
 }
 
 export const useAuthStore = defineStore('auth', () => {
@@ -111,6 +114,7 @@ export const useAuthStore = defineStore('auth', () => {
     useConversationsStore().reset()
     useTagsStore().reset()
     useLookupsStore().reset()
+    useNotificationsStore().reset()
   }
 
   async function logout(): Promise<void> {

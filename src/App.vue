@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { RouterLink, RouterView, useRouter } from 'vue-router'
 import AppButton from '@/components/ui/AppButton.vue'
+import NotificationBell from '@/components/ui/NotificationBell.vue'
 import ThemeToggle from '@/components/ui/ThemeToggle.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useTenantStore } from '@/stores/tenant'
@@ -45,6 +46,10 @@ async function onLogout() {
       </nav>
 
       <span v-if="tenant.tenant" class="muted tenant">{{ tenant.tenant.name }}</span>
+
+      <!-- Only while signed in: it polls, and there is nothing to poll for
+           without a session. -->
+      <NotificationBell v-if="auth.user" />
 
       <ThemeToggle />
 
