@@ -30,6 +30,8 @@ export default {
       body: "There's no workspace at this address.",
     },
     goToConversations: 'Go to conversations',
+    noWorkspace: 'No workspace selected. Open a workspace subdomain to work within one.',
+    logInToContinue: 'Log in to continue.',
   },
 
   auth: {
@@ -44,6 +46,9 @@ export default {
     logout: 'Log out',
     invitation: {
       checking: 'Checking invitation…',
+      joinTitle: 'Join {tenant}',
+      /** The address is interpolated, so no literal @ reaches the compiler. */
+      setup: 'Setting up {email} as {role}.',
       invalidTitle: 'Invitation not valid',
       invalidBody: 'This invitation has expired or has already been used.',
       name: 'Your name',
@@ -351,10 +356,10 @@ export default {
     urgent: 'Urgent',
   },
 
+  /** Labels for the stored role values, so no screen renders the enum itself. */
   role: {
     owner: 'Owner',
     admin: 'Admin',
-    savedReplies: 'Saved replies',
     agent: 'Agent',
   },
 }

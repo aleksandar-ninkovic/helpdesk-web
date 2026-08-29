@@ -26,10 +26,10 @@ const tenant = useTenantStore()
         {{ tenant.tenant?.name ?? t('app.name') }}
       </h1>
       <p v-if="!tenant.tenant" class="muted">
-        No workspace selected — open a workspace subdomain to work within one.
+        {{ $t('app.noWorkspace') }}
       </p>
       <p v-else>
-        <RouterLink :to="{ name: 'login' }">{{ $t('auth.login.submit') }}</RouterLink> to continue.
+        <RouterLink :to="{ name: 'login' }">{{ $t('app.logInToContinue') }}</RouterLink>
       </p>
     </template>
   </main>

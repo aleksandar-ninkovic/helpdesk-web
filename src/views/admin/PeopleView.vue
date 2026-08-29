@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import AdminNav from '@/components/admin/AdminNav.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
@@ -33,10 +33,11 @@ function lastSeen(iso: string | null | undefined): string {
   return t('admin.people.seen.longAgo')
 }
 
-const roleOptions = [
-  { value: 'agent', label: 'Agent' },
-  { value: 'admin', label: 'Admin' },
-]
+/** Owner is absent on purpose: a tenant has exactly one, set at provisioning. */
+const roleOptions = computed(() => [
+  { value: 'agent', label: t('role.agent') },
+  { value: 'admin', label: t('role.admin') },
+])
 
 /**
  * Mirrors the API's authority rule so the UI doesn't offer actions that would

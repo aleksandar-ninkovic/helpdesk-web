@@ -71,8 +71,15 @@ async function onSubmit() {
   </main>
 
   <main v-else class="auth-form">
-    <h1>Join {{ invitation.tenant }}</h1>
-    <p>Setting up {{ invitation.email }} as {{ invitation.role }}.</p>
+    <h1>{{ $t('auth.invitation.joinTitle', { tenant: invitation.tenant }) }}</h1>
+    <p>
+      {{
+        $t('auth.invitation.setup', {
+          email: invitation.email,
+          role: $t(`role.${invitation.role}`),
+        })
+      }}
+    </p>
 
     <form @submit.prevent="onSubmit">
       <label>
