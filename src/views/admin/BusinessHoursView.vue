@@ -25,7 +25,7 @@ const saved = ref(false)
 /**
  * Every IANA zone the browser knows, rather than a list shipped with the app.
  * A hardcoded one goes stale as zones are added and renamed, and the API
- * validates against the server's list anyway — so a stale option here would
+ * validates against the server's list anyway, so a stale option here would
  * be rejected there rather than silently stored.
  */
 const timezones = computed(() =>
@@ -55,7 +55,7 @@ watch(
 
     timezone.value = schedule.timezone ?? 'UTC'
     // Guarded rather than assumed. This runs in a watcher, and a watcher that
-    // throws takes the whole screen down — the same failure mode as an
+    // throws takes the whole screen down: the same failure mode as an
     // uncompilable message, and just as invisible until someone opens the page.
     // Copied rather than referenced, so editing the draft doesn't mutate what
     // the server last told us and leave "unsaved" indistinguishable from

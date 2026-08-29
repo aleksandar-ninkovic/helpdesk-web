@@ -9,7 +9,7 @@ const POLL_MS = 30_000
 /**
  * The agent's own notifications.
  *
- * Polled rather than pushed, because there are no websockets yet — Phase 3
+ * Polled rather than pushed, because there are no websockets yet. Phase 3
  * swaps the poll for a subscription and nothing else here has to change. The
  * interval is deliberately unhurried: this is "something happened while you
  * were looking elsewhere", not a live feed.
@@ -53,7 +53,7 @@ export const useNotificationsStore = defineStore('notifications', () => {
    * Fetches the list and the count together.
    *
    * @returns how many new ones arrived since the last poll, so the caller can
-   *          decide whether to make a sound — the store deliberately does not,
+   *          decide whether to make a sound: the store deliberately does not,
    *          because audio is a component's concern.
    */
   async function load(): Promise<number> {

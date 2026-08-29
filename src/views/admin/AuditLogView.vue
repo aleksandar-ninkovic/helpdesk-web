@@ -37,7 +37,7 @@ onMounted(() => {
  *
  * "3 days ago" is friendlier and useless here: the entire point of the screen
  * is reconstructing a sequence, and two entries written in the same request
- * share a timestamp to the second — which is why the API breaks that tie by id
+ * share a timestamp to the second, which is why the API breaks that tie by id
  * and the list preserves the order it was given.
  */
 function formatTime(value: string): string {

@@ -45,7 +45,7 @@ const textarea = ref<HTMLTextAreaElement | null>(null)
 
 /*
  * Type-ahead on "/". The composable owns trigger detection and token
- * replacement — the reusable half — while the list and what an entry means
+ * replacement, the reusable half, while the list and what an entry means
  * stay here, because @mentions will want the same machinery with a different
  * character and a different list.
  */
@@ -75,7 +75,7 @@ function onCaretMoved(): void {
 /**
  * Keys are intercepted only while the menu is open.
  *
- * Enter has to keep inserting a newline the rest of the time — an agent who
+ * Enter has to keep inserting a newline the rest of the time: an agent who
  * cannot start a paragraph would notice long before they noticed the
  * shortcut.
  */
@@ -133,7 +133,7 @@ const attachmentError = computed(
 /*
  * Held in the component rather than sent on selection. Nothing leaves until
  * the agent presses send, so picking the wrong file costs a click to remove
- * rather than an upload to undo — and a half-composed reply never leaves
+ * rather than an upload to undo, and a half-composed reply never leaves
  * orphaned objects in the bucket.
  */
 function onPick(event: Event): void {
@@ -163,7 +163,7 @@ function remove(index: number): void {
 }
 
 /**
- * The parent owns the request, so this only clears on success — a failed send
+ * The parent owns the request, so this only clears on success: a failed send
  * must not throw away what was typed.
  */
 function submit(): void {

@@ -4,7 +4,7 @@ import { useConversationsStore } from '@/stores/conversations'
 
 /*
  * The api module is mocked rather than the network, so these tests describe
- * what the store does with a response — which is where the logic actually is.
+ * what the store does with a response, which is where the logic actually is.
  * Whether axios can reach Laravel is the API suite's problem, not this one's.
  */
 vi.mock('@/lib/api', () => ({
@@ -107,7 +107,7 @@ describe('conversations store', () => {
     expect(ok).toBe(true)
     expect(store.current?.messages).toHaveLength(1)
     // The point is that *replying* refetches nothing, so the counter is reset
-    // after opening rather than counting every call the store has ever made —
+    // after opening rather than counting every call the store has ever made:
     // open() legitimately fetches the thread and its sibling hint.
     expect(api.get).not.toHaveBeenCalled()
   })
@@ -237,7 +237,7 @@ describe('conversations store', () => {
       // A 401 means "log in again", which the interceptor is already acting
       // on. Clearing here as well would render "that conversation isn't
       // available" underneath the redirect, blaming the record for an expired
-      // login — which is how this read before.
+      // login, which is how this read before.
       expect(store.current).not.toBeNull()
     })
 
@@ -372,7 +372,7 @@ describe('conversations store', () => {
 
     // Logging out resets the filters, which the list view watches, so the
     // reset fires one last fetch on the way out. That 401 is the session
-    // ending — the interceptor is already redirecting — and letting it throw
+    // ending, the interceptor is already redirecting, and letting it throw
     // put an unhandled rejection in the console on every logout.
     await expect(store.loadList()).resolves.toBeUndefined()
     expect(store.listLoading).toBe(false)

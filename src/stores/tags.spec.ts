@@ -50,7 +50,7 @@ describe('tags store', () => {
 
     await store.applyTo('contacts', 3, 'vip')
 
-    // One vocabulary, two kinds of subject — so one code path, not two.
+    // One vocabulary, two kinds of subject, so one code path, not two.
     expect(api.post).toHaveBeenCalledWith('/api/contacts/3/tags', { name: 'vip' })
   })
 

@@ -22,7 +22,7 @@ const composer = ref<InstanceType<typeof MessageComposer> | null>(null)
 /**
  * The route owns which conversation is open, not local state. That way the
  * URL is shareable, the back button works, and the list can stay mounted
- * while the right pane changes — so replying doesn't lose your place.
+ * while the right pane changes, so replying doesn't lose your place.
  */
 const openId = computed(() => (route.params.id ? Number(route.params.id) : null))
 
@@ -47,7 +47,7 @@ watch(() => conversations.filters, conversations.loadList, { deep: true })
 
 /**
  * Applied to the open conversation only. The picker already reloaded the
- * vocabulary, which is a separate thing — a new tag has to appear for
+ * vocabulary, which is a separate thing: a new tag has to appear for
  * everything else too, not just here.
  */
 function onTagsChanged(tags: Tag[]): void {

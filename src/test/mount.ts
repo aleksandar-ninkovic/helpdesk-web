@@ -8,8 +8,8 @@ import en from '@/i18n/en'
  * Mounts a component with the plugins it expects to exist.
  *
  * Loosely typed on purpose. Threading Vue Test Utils' generics through a
- * wrapper buys nothing here — the assertions are on rendered output, not on
- * the wrapper's type — and fighting them would make the helper harder to read
+ * wrapper buys nothing here: the assertions are on rendered output, not on
+ * the wrapper's type, and fighting them would make the helper harder to read
  * than the tests using it.
  *
  * Real messages rather than a stub returning the key: a component that renders
@@ -28,8 +28,8 @@ export function mountWith(component: any, options: any = {}) {
       ],
       stubs: {
         // Renders its slot rather than swallowing it. `RouterLink: true` emits
-        // an empty placeholder, which makes any component whose root is a link
-        // — the conversation row, for one — appear to render nothing at all.
+        // an empty placeholder, which makes any component whose root is a link:
+        // the conversation row, for one: appear to render nothing at all.
         RouterLink: { template: '<a><slot /></a>' },
         ...options.global?.stubs,
       },

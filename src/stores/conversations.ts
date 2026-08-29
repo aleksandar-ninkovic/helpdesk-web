@@ -22,8 +22,8 @@ export const useConversationsStore = defineStore('conversations', () => {
   /*
    * The list and the open conversation are kept separately on purpose.
    *
-   * They come from different endpoints returning different amounts of data —
-   * the list has no messages, the detail does — and they change at different
+   * They come from different endpoints returning different amounts of data:
+   * the list has no messages, the detail does, and they change at different
    * times. Posting a reply should update the open thread without refetching
    * the whole list, and merging them into one structure would make that
    * awkward to express and easy to get wrong.
@@ -39,7 +39,7 @@ export const useConversationsStore = defineStore('conversations', () => {
   /*
    * Search is a different mode rather than another filter. It comes from a
    * different endpoint, is ranked by relevance instead of recency, and the
-   * filters don't apply to it — so treating it as a fourth filter would mean
+   * filters don't apply to it, so treating it as a fourth filter would mean
    * pretending the two lists are the same thing when they aren't.
    */
   const query = ref('')
@@ -82,7 +82,7 @@ export const useConversationsStore = defineStore('conversations', () => {
     } catch (error) {
       // A 401 here is the session ending, not a failure worth reporting: the
       // interceptor is already redirecting to login. It reaches this watcher
-      // because logging out resets the filters, which the list view watches —
+      // because logging out resets the filters, which the list view watches,
       // so the reset fires one last fetch on the way out.
       if (!isUnauthenticated(error)) {
         throw error
@@ -113,7 +113,7 @@ export const useConversationsStore = defineStore('conversations', () => {
       // another tenant 404. Both mean the same thing to the UI: not yours.
       //
       // A 401 does not. It means the session ended, and the interceptor is
-      // already sending the user to log in again — showing "isn't available"
+      // already sending the user to log in again: showing "isn't available"
       // underneath that would blame the conversation for an expired login,
       // which is exactly how this read before.
       if (!isUnauthenticated(error)) {
@@ -149,7 +149,7 @@ export const useConversationsStore = defineStore('conversations', () => {
       /*
        * Multipart always, not only when files are present. One request shape
        * means one code path on both sides, and the API stores attachments
-       * before announcing the message — so sending them separately would
+       * before announcing the message, so sending them separately would
        * reopen the ordering problem that guarantee exists to close.
        */
       const form = new FormData()
@@ -208,7 +208,7 @@ export const useConversationsStore = defineStore('conversations', () => {
 
   /**
    * Patches one row of the list in place, so the list doesn't need refetching.
-   * Mutates the existing object rather than replacing it by index — Vue tracks
+   * Mutates the existing object rather than replacing it by index. Vue tracks
    * that fine, and it avoids indexed access that TypeScript can't prove is
    * defined.
    */

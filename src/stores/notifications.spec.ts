@@ -42,7 +42,7 @@ describe('notifications store', () => {
     expect(await store.load()).toBe(1)
 
     api.get.mockResolvedValueOnce(page(3))
-    // Two more than last time — the store counts the delta rather than
+    // Two more than last time: the store counts the delta rather than
     // deciding anything about audio itself.
     expect(await store.load()).toBe(2)
   })

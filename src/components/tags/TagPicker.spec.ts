@@ -22,7 +22,7 @@ const refund: Tag = { id: 2, name: 'refund', colour: 'slate', usage_count: 2, cu
 /**
  * The add button, addressed explicitly.
  *
- * find('button') is ambiguous the moment a tag is applied — the first button
+ * find('button') is ambiguous the moment a tag is applied: the first button
  * in the DOM is then that tag's remove control, so opening the menu would
  * silently detach something instead.
  */

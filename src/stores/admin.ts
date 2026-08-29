@@ -15,10 +15,10 @@ import type {
 /**
  * Everything the admin screens read and write.
  *
- * One store for three tabs, because they're one subject — the tenant's setup —
- * and they refer to each other: staffing an inbox needs the people list, and
- * inviting someone changes who can be staffed. Splitting them would mean three
- * files that each import the other two.
+ * One store for every admin screen, because they are one subject (the
+ * tenant's setup) and they refer to each other: staffing an inbox needs the
+ * people list, and inviting someone changes who can be staffed. Splitting
+ * them would mean files that each import the others.
  *
  * Every mutation returns a boolean rather than throwing, so a view can decide
  * what to do without a try/catch of its own. Failures land in `errors`.
@@ -59,7 +59,7 @@ export const useAdminStore = defineStore('admin', () => {
 
   /**
    * Saves the whole week at once, which is what the API expects and how the
-   * screen is edited — moving Friday and dropping Saturday is one action, not
+   * screen is edited: moving Friday and dropping Saturday is one action, not
    * two requests that could half-apply.
    */
   function saveSchedule(timezone: string, hours: BusinessHour[]): Promise<boolean> {
@@ -72,7 +72,7 @@ export const useAdminStore = defineStore('admin', () => {
     })
   }
 
-  /** The tenant's published contact details — what a signature tells a customer. */
+  /** The tenant's published contact details: what a signature tells a customer. */
   async function loadTenantProfile(): Promise<void> {
     const { data } = await api.get<{ data: TenantProfile }>('/api/tenant/profile')
     tenantProfile.value = data.data
@@ -98,7 +98,7 @@ export const useAdminStore = defineStore('admin', () => {
   /**
    * Wraps a write so every caller reports failure the same way. The API
    * refuses anything the authority rule forbids, so a 403 here is a real
-   * answer rather than a bug — the UI hides those actions, but hiding a
+   * answer rather than a bug: the UI hides those actions, but hiding a
    * button is not authorization.
    */
   async function attempt(action: () => Promise<void>): Promise<boolean> {

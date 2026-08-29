@@ -6,7 +6,7 @@ import axios from 'axios'
  * Each tenant is served from its own subdomain (acme.helpdesk.test), with
  * the API on the same host at a different port. Deriving the origin from
  * window.location rather than hardcoding it is what keeps a tenant's SPA
- * talking to its own tenant's API — a fixed URL would send every tenant's
+ * talking to its own tenant's API: a fixed URL would send every tenant's
  * requests to whichever host was baked in at build time.
  *
  * VITE_API_URL remains available as an explicit override for deployments

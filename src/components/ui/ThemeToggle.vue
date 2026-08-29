@@ -7,7 +7,7 @@ const { t } = useI18n()
 
 const theme = useThemeStore()
 
-// The label names the *current* state rather than the next one — a button
+// The label names the *current* state rather than the next one: a button
 // that says "Dark" while showing a light page is ambiguous about whether it
 // reports or promises.
 const label = computed(

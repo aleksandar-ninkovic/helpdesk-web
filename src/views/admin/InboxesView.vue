@@ -35,7 +35,7 @@ async function create() {
  * and a request per character would be one per character.
  */
 async function saveSignature(inbox: Inbox, value: string): Promise<void> {
-  // Empty means "no signature", not "a signature that is blank" — the column
+  // Empty means "no signature", not "a signature that is blank": the column
   // is nullable and the API treats the two differently.
   const ok = await admin.setInboxSignature(inbox, value.trim() === '' ? null : value)
 
@@ -48,7 +48,7 @@ function isMember(inbox: Inbox, userId: number): boolean {
 
 /**
  * Membership is sent as the whole list, so a toggle rebuilds it rather than
- * sending a delta — which matches what the API does with it (a sync).
+ * sending a delta, which matches what the API does with it (a sync).
  */
 function toggleMember(inbox: Inbox, userId: number): void {
   const current = (inbox.members ?? []).map((member) => member.id)

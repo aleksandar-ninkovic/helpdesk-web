@@ -1,7 +1,7 @@
 /**
  * The shapes the API actually returns.
  *
- * These mirror the Laravel resources one-for-one — ConversationResource,
+ * These mirror the Laravel resources one-for-one. ConversationResource,
  * MessageResource and so on. When an API resource changes, this file is the
  * one place to follow it, and TypeScript will point at every component that
  * cared.
@@ -44,7 +44,7 @@ export interface TenantUser {
   last_name?: string | null
   /** Absent from the assignee picker's payload, present on the admin screen. */
   email?: string
-  /** Staff reaching each other. Never rendered to a contact — there is no token for it. */
+  /** Staff reaching each other. Never rendered to a contact: there is no token for it. */
   phone?: string | null
   role: UserRole
   /** Non-null means they can no longer sign in, but keep their name on history. */
@@ -148,14 +148,14 @@ export interface Conversation {
   search_snippet?: string | null
 }
 
-/** What GET /api/conversations returns — a paginated resource collection. */
+/** What GET /api/conversations returns: a paginated resource collection. */
 export interface Paginated<T> {
   data: T[]
   meta?: { current_page: number; last_page: number; total: number }
 }
 
 /**
- * The tenant's own published contact details — what a signature tells a
+ * The tenant's own published contact details: what a signature tells a
  * customer. Organisational, not personal, which is why these are safe to
  * render into outbound mail where a staff phone number is not.
  */
@@ -188,7 +188,7 @@ export interface AppNotification {
 
 /**
  * What the audit log records. Kept in step with the API's AuditAction enum by
- * hand — a value arriving that isn't here renders as its own string rather
+ * hand: a value arriving that isn't here renders as its own string rather
  * than breaking, which is the failure worth having.
  */
 export type AuditAction =
@@ -214,7 +214,7 @@ export interface AuditEntry {
   action: AuditAction
   /** Null when the system acted, or when the actor no longer exists. */
   actor: { id: number; name: string } | null
-  /** The morph alias — 'user', 'inbox', 'tag' — not a class name. */
+  /** The morph alias, 'user', 'inbox', 'tag', not a class name. */
   subject_type: string | null
   subject_id: number | null
   /** Ids, enum values and counts. Never a name or an address, by design. */

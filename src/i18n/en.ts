@@ -2,7 +2,7 @@
  * Every user-visible string in the agent console.
  *
  * Keys are structured by where the text appears, not by what it says. Using
- * the English text as its own key reads well until the copy changes — then
+ * the English text as its own key reads well until the copy changes, then
  * every key changes with it, and a translation file that was correct becomes
  * a file of orphans nobody notices.
  *
@@ -233,7 +233,7 @@ export default {
       signatureHint:
         'Appended to every public reply from this inbox. Internal notes never get one. Placeholders work here.',
       // Braces escaped as literals. A bare {name} here would be interpolated
-      // and render as nothing — and the whole point of this string is to show
+      // and render as nothing, and the whole point of this string is to show
       // what a token looks like.
       signaturePlaceholder: "— {'{{agent.first_name}}'}, {'{{tenant.name}}'}",
     },
@@ -297,7 +297,7 @@ export default {
       //
       // Keyed in camelCase, not by the action value. vue-i18n splits a key
       // path on dots, so a literal 'user.role_changed' key is looked up as
-      // actions → user → role_changed, finds nothing, and renders the path —
+      // actions → user → role_changed, finds nothing, and renders the path,
       // which is the raw enum again, by a different route. The view converts.
       actions: {
         userRoleChanged: 'Changed a role',

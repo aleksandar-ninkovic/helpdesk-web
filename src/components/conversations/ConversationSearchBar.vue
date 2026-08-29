@@ -72,7 +72,7 @@ function clear(): void {
 
 <style scoped>
 /* Matches ConversationFilters, which carries its own padding because the pane
-   has none. Without it the field sits flush to both pane edges — clipped on
+   has none. Without it the field sits flush to both pane edges: clipped on
    the left, and under the pane's right border on the other side. */
 .search {
   padding: 0.75rem;
@@ -91,7 +91,7 @@ function clear(): void {
 
 /* The global focus ring sits *outside* the control (2px outline, 1px offset).
    That's fine for the selects below, which are narrower than their grid cell,
-   but this is the only full-width field in the app — it spans the whole pane,
+   but this is the only full-width field in the app: it spans the whole pane,
    so anything painted outward has nowhere to go and crosses into the thread
    pane. Drawing the ring inward instead keeps it just as visible and makes
    overflow impossible rather than merely unlikely. */
@@ -100,7 +100,7 @@ function clear(): void {
 }
 
 /* The browser draws its own clear button inside a search field, which appears
-   on hover and behaves differently from ours — a second × with a different
+   on hover and behaves differently from ours: a second × with a different
    look and no pointer cursor. Ours is always visible and matches the rest of
    the UI, so the native one goes. type="search" is kept for the semantics and
    for Escape-to-clear. */

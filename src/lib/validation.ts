@@ -10,7 +10,7 @@ export interface ValidationErrors {
  * validation failure.
  *
  * Lives here rather than in the auth store because it describes how the API
- * reports errors, not anything about authentication — and keeping it out of
+ * reports errors, not anything about authentication, and keeping it out of
  * a store means stores can import it without importing each other.
  */
 export function extractValidationErrors(error: unknown): ValidationErrors | null {

@@ -4,7 +4,7 @@
  * Global element styles and the handful of classes shared across components.
  *
  * Anything specific to one component lives in that component's <style scoped>
- * block instead — so "where are these styles from?" has two answers, both
+ * block instead, so "where are these styles from?" has two answers, both
  * easy to check: here, or the file you're already looking at.
  */
 

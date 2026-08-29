@@ -16,7 +16,7 @@ const i18n = createI18n({
   legacy: false,
   // Templates use `$t`, which only exists with this on. It defaults to true in
   // current versions and did not in older ones, so it is set rather than
-  // assumed — the failure is every template rendering nothing, which is a lot
+  // assumed: the failure is every template rendering nothing, which is a lot
   // of confusion for one boolean.
   globalInjection: true,
   locale: 'en',
@@ -35,7 +35,7 @@ export default i18n
  * The one place a locale is chosen.
  *
  * Fixed for now. When agents get a language preference this reads it, and
- * when the contact-facing surfaces arrive they will need their own answer —
+ * when the contact-facing surfaces arrive they will need their own answer:
  * a tenant's customers are not the same audience as its agents, and the
  * eventual model has three: agent, contact, and a tenant default.
  */

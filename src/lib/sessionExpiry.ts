@@ -6,7 +6,7 @@ import { useAuthStore } from '@/stores/auth'
  * Sends the user back to the login screen the moment the API says they are no
  * longer authenticated.
  *
- * The router guard only fetches the user once, when the app boots — after that
+ * The router guard only fetches the user once, when the app boots: after that
  * `auth.user` sits in memory whether or not the server still has a session. So
  * a session that expires mid-visit leaves the SPA convinced it is logged in:
  * navigation keeps working, lists keep rendering from state loaded earlier, and
@@ -18,7 +18,7 @@ import { useAuthStore } from '@/stores/auth'
  * including ones written later by someone who never thought about expiry.
  *
  * Installed from main.ts rather than in api.ts because it needs the router and
- * the store, and both of those reach api.ts themselves — importing it the other
+ * the store, and both of those reach api.ts themselves: importing it the other
  * way round would be a cycle.
  */
 export function installSessionExpiryHandler(router: Router): void {
@@ -40,7 +40,7 @@ export function installSessionExpiryHandler(router: Router): void {
 /**
  * A 401 that means something other than "your session ended".
  *
- * Checking whether anyone is logged in is expected to fail when nobody is —
+ * Checking whether anyone is logged in is expected to fail when nobody is:
  * that happens on every cold load of the login page, and redirecting on it
  * would be a loop.
  */

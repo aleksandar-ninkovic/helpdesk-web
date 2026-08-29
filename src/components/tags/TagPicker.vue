@@ -139,7 +139,7 @@ async function detach(tag: Tag): Promise<void> {
 }
 
 /* Tinted with the brand colour rather than grey. Grey is what this UI uses
-   for de-emphasis, and a tag is a deliberate label on the record — the same
+   for de-emphasis, and a tag is a deliberate label on the record: the same
    treatment search highlights get, for the same reason. */
 .tag {
   display: inline-flex;

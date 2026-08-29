@@ -15,13 +15,13 @@ export interface TextField {
  *
  * Written against a trigger character rather than for saved replies
  * specifically, because the same machinery is what @mentions in internal notes
- * will need — and what AI suggested replies will insert through. Same effort
+ * will need, and what AI suggested replies will insert through. Same effort
  * now; the second use becomes a list and a character rather than a second
  * implementation that behaves subtly differently from this one.
  *
  * Deliberately does not position anything near the caret. A textarea reports a
  * character offset and no pixel coordinates, so anchoring to the cursor means
- * mirroring the field into a hidden element and measuring it — eighty lines of
+ * mirroring the field into a hidden element and measuring it: eighty lines of
  * duplicated styling that breaks on scroll, wrapping and font changes. The
  * menu opens above the composer instead, which costs a couple of centimetres
  * of travel and removes the entire problem.
@@ -63,7 +63,7 @@ export function useTriggerMenu(
 
   /**
    * Recomputes from the caret. Call on input, and on anything that can move
-   * the cursor without changing the text — clicks and arrow keys — or the menu
+   * the cursor without changing the text, clicks and arrow keys, or the menu
    * stays open over a token the user has walked away from.
    */
   function detect(field: TextField): void {
@@ -107,7 +107,7 @@ export function useTriggerMenu(
     query.value = token
   }
 
-  /** Closes the menu without remembering anything — nothing to show, for now. */
+  /** Closes the menu without remembering anything: nothing to show, for now. */
   function close(): void {
     start.value = -1
     query.value = ''
@@ -144,7 +144,7 @@ export function useTriggerMenu(
    * Swaps the trigger and its token for the given text.
    *
    * Returns the new value and where the caret belongs, rather than writing to
-   * the field: it is bound with v-model, so the component owns the write — and
+   * the field: it is bound with v-model, so the component owns the write, and
    * it has to restore the caret on the next tick anyway, once Vue has rewritten
    * the element and put the cursor at the end.
    */
@@ -158,7 +158,7 @@ export function useTriggerMenu(
     const position = start.value + replacement.length
 
     // close(), not dismiss(): the token is gone, so there is nothing to
-    // suppress — and suppressing this position would silence a later trigger
+    // suppress, and suppressing this position would silence a later trigger
     // that happened to land on it.
     close()
 

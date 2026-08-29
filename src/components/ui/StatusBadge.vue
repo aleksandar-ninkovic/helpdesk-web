@@ -12,7 +12,7 @@ const props = defineProps<{
 
 /** Colour is a hint; the text is always shown, so a badge is never colour-only. */
 // The enum value is the display text, so it has to be looked up rather
-// than shown raw — a capitalised 'resolved' is English, not a label.
+// than shown raw: a capitalised 'resolved' is English, not a label.
 const label = computed(() =>
   props.status
     ? t(`status.${props.status}`)

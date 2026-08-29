@@ -35,7 +35,7 @@ onMounted(async () => {
     const { data } = await api.get<InvitationPreview>(`/api/invitations/token/${token}`)
     invitation.value = data
   } catch {
-    // Expired, already used, or issued by another tenant — all 404, and all
+    // Expired, already used, or issued by another tenant: all 404, and all
     // mean the same thing to whoever is holding the link.
     invitation.value = null
   } finally {

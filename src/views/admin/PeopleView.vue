@@ -18,7 +18,7 @@ onMounted(admin.loadAll)
 /**
  * Coarse on purpose. The column it reads is maintained to a five-minute
  * window, so anything more precise than this would be claiming accuracy the
- * data doesn't have — and a seat's usefulness is a question about weeks, not
+ * data doesn't have, and a seat's usefulness is a question about weeks, not
  * seconds.
  */
 function lastSeen(iso: string | null | undefined): string {
@@ -40,7 +40,7 @@ const roleOptions = [
 
 /**
  * Mirrors the API's authority rule so the UI doesn't offer actions that would
- * be refused. This is presentation only — the API enforces the same rule, and
+ * be refused. This is presentation only: the API enforces the same rule, and
  * hiding a button is not authorization.
  */
 function mayManage(target: TenantUser): boolean {
@@ -146,7 +146,7 @@ th {
   font-weight: 500;
 }
 
-/* Deactivated people stay listed — they keep their name on history — but
+/* Deactivated people stay listed, they keep their name on history, but
    shouldn't read as active staff. */
 .inactive td {
   opacity: 0.55;

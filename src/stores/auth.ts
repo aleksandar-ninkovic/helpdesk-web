@@ -73,7 +73,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   /**
-   * Accepting an invitation is the only way an account is created — there is
+   * Accepting an invitation is the only way an account is created: there is
    * no self-registration. The email isn't sent: it comes from the invitation
    * server-side, so acceptance can't be pointed at a different address.
    */
@@ -95,7 +95,7 @@ export const useAuthStore = defineStore('auth', () => {
   /**
    * Drops every trace of the current user from the client.
    *
-   * Pinia stores outlive a logout — they're module state, not page state — so
+   * Pinia stores outlive a logout, they're module state, not page state, so
    * whatever the previous user loaded would still be sitting there for the
    * next one. That leaked another user's inbox names into the filter dropdown
    * once already.

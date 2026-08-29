@@ -12,7 +12,7 @@ const conversations = useConversationsStore()
  * Which sibling the agent is being asked to confirm, if any.
  *
  * Merging moves messages out of the open thread and cannot be undone from
- * here, so it asks first — one click away from a destructive-looking action is
+ * here, so it asks first, one click away from a destructive-looking action is
  * the least this warrants.
  */
 const confirming = ref<Conversation | null>(null)

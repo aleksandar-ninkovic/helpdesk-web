@@ -11,7 +11,7 @@ const router = useRouter()
 const auth = useAuthStore()
 const tenant = useTenantStore()
 
-// Presentation only — every admin endpoint enforces its own policy.
+// Presentation only: every admin endpoint enforces its own policy.
 const canAdminister = computed(() => auth.user?.role === 'owner' || auth.user?.role === 'admin')
 
 async function onLogout() {

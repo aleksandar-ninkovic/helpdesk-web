@@ -6,7 +6,7 @@ describe('StatusBadge', () => {
   it('shows a looked-up label rather than the stored value', () => {
     const badge = mountWith(StatusBadge, { props: { status: 'resolved' } })
 
-    // The enum value used to be the display text, capitalised by CSS — which
+    // The enum value used to be the display text, capitalised by CSS, which
     // meant the English was the stored value. This is the assertion that keeps
     // them apart.
     expect(badge.text()).toBe('Resolved')

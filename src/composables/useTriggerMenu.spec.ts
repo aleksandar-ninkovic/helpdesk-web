@@ -192,7 +192,7 @@ describe('useTriggerMenu', () => {
       menu.detect(field('Hi '))
       menu.detect(field('Hi /ref'))
 
-      // Same position, but the trigger went away in between — which is the
+      // Same position, but the trigger went away in between, which is the
       // user starting over rather than ignoring their own dismissal.
       expect(menu.active.value).toBe(true)
     })

@@ -17,7 +17,7 @@ const busy = ref(false)
 
 onMounted(() => store.load())
 
-/** Everything except the tag being folded away — it cannot merge into itself. */
+/** Everything except the tag being folded away: it cannot merge into itself. */
 const mergeTargets = computed(() =>
   store.list
     .filter((tag) => tag.id !== merging.value?.id)

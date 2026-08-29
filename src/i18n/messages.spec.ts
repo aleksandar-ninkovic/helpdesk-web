@@ -5,11 +5,11 @@ import en from './en'
 /**
  * Every message has to survive vue-i18n's compiler.
  *
- * Messages are compiled lazily, the first time one is rendered — so a message
+ * Messages are compiled lazily, the first time one is rendered, so a message
  * the compiler rejects doesn't fail at startup or at build time. It throws
  * during render, which takes down the component and everything under it. That
- * is how two email placeholders containing a bare "@" — read as vue-i18n's
- * linked-message syntax — blanked the entire Inboxes and Invitations screens
+ * is how two email placeholders containing a bare "@" (read as vue-i18n's
+ * linked-message syntax) blanked the entire Inboxes and Invitations screens
  * while every other screen looked fine.
  *
  * Nothing else catches this: it type-checks, it lints, and it builds. Only

@@ -33,7 +33,7 @@ async function submit(): Promise<void> {
   saved.value = false
   failed.value = false
 
-  // Empty means "not set", not "set to an empty string" — the API columns are
+  // Empty means "not set", not "set to an empty string": the API columns are
   // nullable and a person genuinely may have one name.
   const ok = await auth.updateProfile({
     name: name.value,

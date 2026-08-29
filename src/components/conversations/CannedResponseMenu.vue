@@ -5,7 +5,7 @@ import type { CannedResponse } from '@/types/helpdesk'
  * The list of replies, with no opinion about why it is open.
  *
  * Shared by the button picker and the slash-command menu so the two can't
- * drift into looking or behaving differently — which they would, being the
+ * drift into looking or behaving differently, which they would, being the
  * same list rendered twice.
  */
 defineProps<{

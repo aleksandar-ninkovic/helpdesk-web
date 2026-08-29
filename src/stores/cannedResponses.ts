@@ -27,7 +27,7 @@ export const useCannedResponsesStore = defineStore('cannedResponses', () => {
 
   /**
    * `all` asks for every response in the tenant, which the API honours only
-   * for admins. It is for the management screen — the picker wants the short
+   * for admins. It is for the management screen: the picker wants the short
    * list, not fifty colleagues' shorthand.
    */
   async function load(all = false): Promise<void> {

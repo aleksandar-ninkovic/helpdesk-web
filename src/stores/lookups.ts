@@ -8,7 +8,7 @@ import type { Inbox, TenantUser } from '@/types/helpdesk'
  * and colleagues to assign to.
  *
  * One store rather than two, because they're fetched together when the screen
- * opens and neither has behaviour of its own — splitting them would be two
+ * opens and neither has behaviour of its own: splitting them would be two
  * files of the same four lines.
  */
 export const useLookupsStore = defineStore('lookups', () => {

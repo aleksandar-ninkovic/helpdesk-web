@@ -25,7 +25,7 @@ async function onSubmit() {
 
     // Set when a session expired mid-visit, so logging back in returns to
     // whatever was on screen rather than the top of the app. Only ever a path
-    // within this app — it comes from our own router, never from user input.
+    // within this app: it comes from our own router, never from user input.
     const redirect = route.query.redirect
 
     // The second test is not redundant: "//evil.example" starts with a slash

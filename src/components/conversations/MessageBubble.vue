@@ -16,7 +16,7 @@ const showQuoted = ref(false)
 /*
  * A plain link rather than a fetch: the file is streamed by the API behind the
  * same session cookie, so letting the browser navigate to it gets a real
- * download — with a progress indicator and no need to hold the bytes in
+ * download: with a progress indicator and no need to hold the bytes in
  * memory first.
  */
 function downloadUrl(id: number): string {

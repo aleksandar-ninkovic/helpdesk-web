@@ -2,8 +2,7 @@
  * Colour tokens and the theme switch.
  *
  * Three states, which is what a usable toggle needs: follow the operating
- * system, force light, force dark. That's why the dark rules appear twice —
- * once behind the media query for "no explicit choice", and once behind the
+ * system, force light, force dark. That's why the dark rules appear twice: * once behind the media query for "no explicit choice", and once behind the
  * attribute for "chose dark". A single media query can express the first but
  * not the second, and an attribute alone loses the OS default.
  *
@@ -42,7 +41,7 @@
   --warning: hsl(38 92% 40%);
 }
 
-/* Light — the default, and what an explicit "light" choice pins. */
+/* Light: the default, and what an explicit "light" choice pins. */
 :root,
 :root[data-theme='light'] {
   --color-background: var(--grey-0);
