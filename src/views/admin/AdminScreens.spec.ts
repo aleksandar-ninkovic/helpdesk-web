@@ -31,6 +31,101 @@ const api = (await import('@/lib/api')).default as unknown as {
  * the linter and the build were all perfectly happy. Rendering is the only
  * thing that finds that, and rendering is all this does.
  */
+/**
+ * One representative row per endpoint, so every screen renders populated
+ * rather than empty. Shapes match the API resources: a wrong shape here makes
+ * the mount test pass against a payload the app will never receive.
+ */
+const FIXTURES: Record<string, unknown> = {
+  '/api/users': {
+    data: [
+      {
+        id: 1,
+        name: 'Ada Lovelace',
+        first_name: 'Ada',
+        last_name: 'Lovelace',
+        email: 'ada@acme.test',
+        phone: null,
+        role: 'agent',
+        email_notifications: false,
+        accepts_assignments: true,
+        deactivated_at: null,
+        last_seen_at: null,
+      },
+    ],
+  },
+  '/api/invitations': {
+    data: [
+      {
+        id: 1,
+        email: 'new@acme.test',
+        role: 'agent',
+        expires_at: '2030-01-01T00:00:00Z',
+        accepted_at: null,
+      },
+    ],
+  },
+  '/api/inboxes': {
+    data: [
+      {
+        id: 7,
+        name: 'Support',
+        channel: 'email',
+        address: 'support@acme.test',
+        signature: null,
+        assignment_strategy: 'manual',
+        members: [],
+      },
+    ],
+  },
+  '/api/business-hours': {
+    data: { timezone: 'UTC', hours: [], open_now: false, next_opening_at: null },
+  },
+  '/api/tags': {
+    data: [{ id: 1, name: 'billing', slug: 'billing', conversations_count: 2, contacts_count: 0 }],
+  },
+  '/api/audit-log': {
+    data: [
+      {
+        id: 1,
+        action: 'inbox.created',
+        actor: { id: 1, name: 'Ada Lovelace' },
+        subject_type: 'inbox',
+        subject_id: 7,
+        meta: { members: [] },
+        created_at: '2026-08-29T09:00:00Z',
+      },
+    ],
+    meta: { current_page: 1, last_page: 1, total: 1 },
+  },
+  '/api/tenant/profile': {
+    data: {
+      name: 'Acme',
+      legal_name: null,
+      public_name: 'Acme',
+      support_email: null,
+      support_phone: null,
+      website_url: null,
+      address: null,
+    },
+  },
+  '/api/canned-responses': {
+    data: [
+      {
+        id: 1,
+        name: 'Greeting',
+        shortcode: 'hi',
+        body: 'Hello there.',
+        is_shared: true,
+        user: null,
+      },
+    ],
+  },
+  '/api/canned-responses/placeholders': {
+    data: [{ token: 'contact.first_name', description: "The contact's first name" }],
+  },
+}
+
 describe('admin screens render', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -38,31 +133,13 @@ describe('admin screens render', () => {
     // where an object belongs is not the payload any screen will ever see, and
     // a test built on it exercises a case that cannot happen while missing the
     // ones that can.
-    api.get.mockImplementation((url: string) =>
-      Promise.resolve(
-        url === '/api/business-hours'
-          ? {
-              data: {
-                data: { timezone: 'UTC', hours: [], open_now: false, next_opening_at: null },
-              },
-            }
-          : url === '/api/tenant/profile'
-            ? {
-                data: {
-                  data: {
-                    name: 'Acme',
-                    legal_name: null,
-                    public_name: 'Acme',
-                    support_email: null,
-                    support_phone: null,
-                    website_url: null,
-                    address: null,
-                  },
-                },
-              }
-            : { data: { data: [] } },
-      ),
-    )
+    //
+    // Every list answers with a row rather than an empty array, which is the
+    // whole point: with [] each screen renders its empty state, so the labels
+    // on a row, a select or a picker are never rendered and the raw-key check
+    // below has nothing to look at. A missing message key on the busiest part
+    // of a screen shipped green exactly that way once.
+    api.get.mockImplementation((url: string) => Promise.resolve({ data: FIXTURES[url] }))
   })
 
   const screens = [

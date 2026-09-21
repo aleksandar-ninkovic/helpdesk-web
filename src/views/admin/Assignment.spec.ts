@@ -53,6 +53,15 @@ describe('assignment controls', () => {
     // validates against, so a typo here is a 422 the screen cannot explain.
     expect(values).toEqual(['manual', 'round_robin', 'least_busy'])
 
+    // And the labels are English, not the key paths. Asserted separately
+    // because the two fail independently: the values come from a constant in
+    // the component, the labels from a lookup that silently renders its own
+    // key when it misses.
+    for (const label of select.findAll('option').map((option) => option.text())) {
+      expect(label).not.toMatch(/admin\.inboxes/)
+      expect(label.length).toBeGreaterThan(0)
+    }
+
     await select.setValue('least_busy')
     await settle()
 
@@ -67,13 +76,16 @@ describe('assignment controls', () => {
     const wrapper = mountWith(ProfileView)
     await settle()
 
-    const checkboxes = wrapper.findAll('.check input[type="checkbox"]')
+    // Two: email notifications, and availability for assignment. Destructured
+    // rather than indexed, so the types narrow and a missing one fails here
+    // with a readable message instead of at setValue.
+    const [emailCheckbox, availabilityCheckbox] = wrapper.findAll('.check input[type="checkbox"]')
 
-    // Two: email notifications, and availability for assignment.
-    expect(checkboxes).toHaveLength(2)
+    expect(emailCheckbox).toBeDefined()
+    expect(availabilityCheckbox).toBeDefined()
 
-    await checkboxes[0].setValue(true)
-    await checkboxes[1].setValue(false)
+    await emailCheckbox?.setValue(true)
+    await availabilityCheckbox?.setValue(false)
     await wrapper.find('form').trigger('submit')
     await settle()
 
