@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import api from '@/lib/api'
 import { extractValidationErrors, type ValidationErrors } from '@/lib/validation'
 import type {
+  AssignmentStrategy,
   BusinessHour,
   BusinessSchedule,
   Inbox,
@@ -174,6 +175,22 @@ export const useAdminStore = defineStore('admin', () => {
     })
   }
 
+  /**
+   * How this inbox hands out conversations nobody has taken.
+   *
+   * A staffing decision rather than a preference, which is why it lives on the
+   * inbox behind the admin policy and not on the person.
+   */
+  function setInboxAssignmentStrategy(
+    inbox: Inbox,
+    strategy: AssignmentStrategy,
+  ): Promise<boolean> {
+    return attempt(async () => {
+      await api.patch(`/api/inboxes/${inbox.id}`, { assignment_strategy: strategy })
+      await loadInboxes()
+    })
+  }
+
   /** Cleared on logout, so one admin's view can't outlive their session. */
   function reset(): void {
     people.value = []
@@ -200,6 +217,7 @@ export const useAdminStore = defineStore('admin', () => {
     createInbox,
     setInboxMembers,
     setInboxSignature,
+    setInboxAssignmentStrategy,
     deleteInbox,
     loadSchedule,
     saveSchedule,

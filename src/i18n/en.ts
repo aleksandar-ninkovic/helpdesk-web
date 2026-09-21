@@ -234,6 +234,14 @@ export default {
       creating: 'Creating…',
       delete: 'Delete',
       members: 'Agents who work this inbox',
+      assignment: 'New conversations go to',
+      assignmentHint:
+        'Only ever applies to a conversation nobody has taken. Agents who work this inbox are eligible; anyone deactivated or not currently taking work is skipped.',
+      strategies: {
+        manual: 'Nobody, until someone picks it up',
+        roundRobin: 'Each agent in turn',
+        leastBusy: 'Whoever has the least on',
+      },
       signature: 'Signature',
       signatureHint:
         'Appended to every public reply from this inbox. Internal notes never get one. Placeholders work here.',
@@ -339,6 +347,9 @@ export default {
     emailNotifications: 'Also email me about new messages',
     emailNotificationsHint:
       'Off by default. Notifications appear in the app; turn this on if you want them in your inbox as well.',
+    acceptsAssignments: 'Send me new conversations',
+    acceptsAssignmentsHint:
+      'Turn this off while you are away. Inboxes that hand out work automatically will skip you, and you keep everything you are already holding.',
     failed: 'Those details could not be saved.',
   },
 

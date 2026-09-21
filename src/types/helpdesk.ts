@@ -23,9 +23,13 @@ export interface Inbox {
   address: string
   /** The raw template, tokens and all. Rendering needs a conversation. */
   signature?: string | null
+  assignment_strategy: AssignmentStrategy
   /** Only loaded by the admin screen; the conversation filter has no use for it. */
   members?: Array<{ id: number; name: string }>
 }
+
+/** Mirrors the API enum. Manual is the default and means nobody is picked. */
+export type AssignmentStrategy = 'manual' | 'round_robin' | 'least_busy'
 
 export interface Contact {
   id: number

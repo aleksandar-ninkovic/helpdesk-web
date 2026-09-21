@@ -10,6 +10,7 @@ const firstName = ref('')
 const lastName = ref('')
 const phone = ref('')
 const emailNotifications = ref(false)
+const acceptsAssignments = ref(true)
 const saving = ref(false)
 const saved = ref(false)
 const failed = ref(false)
@@ -26,6 +27,9 @@ onMounted(() => {
   lastName.value = auth.user?.last_name ?? ''
   phone.value = auth.user?.phone ?? ''
   emailNotifications.value = auth.user?.email_notifications ?? false
+  // Defaults to true, matching the column: somebody who has never touched
+  // this is available for work.
+  acceptsAssignments.value = auth.user?.accepts_assignments ?? true
 })
 
 async function submit(): Promise<void> {
@@ -41,6 +45,7 @@ async function submit(): Promise<void> {
     last_name: lastName.value || null,
     phone: phone.value || null,
     email_notifications: emailNotifications.value,
+    accepts_assignments: acceptsAssignments.value,
   })
 
   saving.value = false
@@ -90,6 +95,16 @@ async function submit(): Promise<void> {
           <!-- Says what the default is and why, so turning it on is a choice
                rather than a discovery. -->
           <span class="muted small block">{{ $t('profile.emailNotificationsHint') }}</span>
+        </span>
+      </label>
+
+      <label class="check">
+        <input v-model="acceptsAssignments" type="checkbox" />
+        <span>
+          {{ $t('profile.acceptsAssignments') }}
+          <!-- Says what turning it off does and, just as importantly, what it
+               does not do: nothing already assigned moves. -->
+          <span class="muted small block">{{ $t('profile.acceptsAssignmentsHint') }}</span>
         </span>
       </label>
 

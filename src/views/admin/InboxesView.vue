@@ -4,7 +4,7 @@ import { onMounted, ref } from 'vue'
 import AdminNav from '@/components/admin/AdminNav.vue'
 import AppButton from '@/components/ui/AppButton.vue'
 import { useAdminStore } from '@/stores/admin'
-import type { Inbox } from '@/types/helpdesk'
+import type { AssignmentStrategy, Inbox } from '@/types/helpdesk'
 
 const { t } = useI18n()
 
@@ -41,6 +41,17 @@ async function saveSignature(inbox: Inbox, value: string): Promise<void> {
 
   savedSignatureFor.value = ok ? inbox.id : null
 }
+
+/**
+ * The stored value paired with its label key, so the option list and the enum
+ * cannot drift apart silently. Keyed in camelCase because vue-i18n splits a
+ * key path on dots and underscores are not the convention here.
+ */
+const STRATEGIES: Array<{ value: AssignmentStrategy; key: string }> = [
+  { value: 'manual', key: 'manual' },
+  { value: 'round_robin', key: 'roundRobin' },
+  { value: 'least_busy', key: 'leastBusy' },
+]
 
 function isMember(inbox: Inbox, userId: number): boolean {
   return (inbox.members ?? []).some((member) => member.id === userId)
@@ -125,6 +136,24 @@ function staffable() {
           <p v-if="savedSignatureFor === inbox.id" class="muted small">{{ $t('common.saved') }}</p>
         </details>
 
+        <label class="assignment">
+          <span class="muted">{{ $t('admin.inboxes.assignment') }}</span>
+          <select
+            :value="inbox.assignment_strategy"
+            @change="
+              admin.setInboxAssignmentStrategy(
+                inbox,
+                ($event.target as HTMLSelectElement).value as AssignmentStrategy,
+              )
+            "
+          >
+            <option v-for="strategy in STRATEGIES" :key="strategy.value" :value="strategy.value">
+              {{ $t(`admin.inboxes.strategies.${strategy.key}`) }}
+            </option>
+          </select>
+        </label>
+        <p class="muted small assignment-hint">{{ $t('admin.inboxes.assignmentHint') }}</p>
+
         <p class="muted">{{ $t('admin.inboxes.members') }}</p>
 
         <div class="members">
@@ -166,6 +195,24 @@ function staffable() {
 
 .inbox header span {
   margin-left: 0.5rem;
+}
+
+.assignment {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+/* The select carries the longest strings on this screen, so it is given room
+   rather than being allowed to stretch the panel. */
+.assignment select {
+  min-width: 0;
+  max-width: 18rem;
+}
+
+.assignment-hint {
+  margin: 0.35rem 0 0;
 }
 
 .signature {

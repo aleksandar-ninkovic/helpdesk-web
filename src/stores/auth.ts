@@ -18,6 +18,7 @@ export interface User {
   email: string
   phone?: string | null
   email_notifications?: boolean
+  accepts_assignments?: boolean
   /** Already returned by /api/user; needed to decide who sees the admin area. */
   role: UserRole
 }
@@ -28,6 +29,7 @@ export interface ProfileDraft {
   last_name: string | null
   phone: string | null
   email_notifications: boolean
+  accepts_assignments: boolean
 }
 
 export const useAuthStore = defineStore('auth', () => {
