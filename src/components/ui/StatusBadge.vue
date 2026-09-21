@@ -41,6 +41,14 @@ const label = computed(() =>
   color: var(--brand);
 }
 
+.snoozed {
+  /* Muted rather than coloured: a snoozed thread is deliberately not asking
+     for attention, and giving it a colour would put it back in the eye. */
+  background: var(--color-background-mute);
+  color: var(--color-text-dim);
+  font-style: italic;
+}
+
 .pending,
 .high {
   background: color-mix(in srgb, var(--warning) 20%, transparent);

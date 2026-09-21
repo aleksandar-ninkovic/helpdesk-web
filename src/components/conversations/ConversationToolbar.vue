@@ -3,10 +3,12 @@ import { useI18n } from 'vue-i18n'
 import TagPicker from '@/components/tags/TagPicker.vue'
 import { computed } from 'vue'
 import AppSelect from '@/components/ui/AppSelect.vue'
+import SnoozeControl from '@/components/conversations/SnoozeControl.vue'
 import type {
   Conversation,
   ConversationPriority,
   ConversationStatus,
+  SnoozePreset,
   TenantUser,
   Tag,
 } from '@/types/helpdesk'
@@ -27,11 +29,16 @@ const emit = defineEmits<{
     },
   ]
   tagsChanged: [tags: Tag[]]
+  snooze: [options: { preset?: SnoozePreset; until?: string }]
+  wake: []
 }>()
 
 // Built through t() rather than written out: these were missed by the first
 // extraction pass because they sit in a script array rather than a template,
 // which is exactly where hardcoded copy hides.
+// Snoozed is deliberately absent, mirroring the API: it carries a wake time,
+// and setting the status alone would produce a conversation that leaves the
+// queue and never comes back. SnoozeControl is the way in.
 const statuses = computed(() =>
   (['open', 'pending', 'resolved', 'closed'] as const).map((value) => ({
     value,
@@ -81,6 +88,12 @@ const assignee = computed({
       v-model="assignee"
       :label="$t('conversations.toolbar.assignee')"
       :options="assignees"
+    />
+
+    <SnoozeControl
+      :conversation="conversation"
+      @snooze="emit('snooze', $event)"
+      @wake="emit('wake')"
     />
   </div>
 

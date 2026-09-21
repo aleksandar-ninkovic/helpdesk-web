@@ -8,7 +8,10 @@
  */
 
 /** Matches App\Enums\ConversationStatus. */
-export type ConversationStatus = 'open' | 'pending' | 'resolved' | 'closed'
+export type ConversationStatus = 'open' | 'pending' | 'snoozed' | 'resolved' | 'closed'
+
+/** Matches App\Enums\SnoozePreset. */
+export type SnoozePreset = 'later_today' | 'tomorrow' | 'next_week'
 
 /** Matches App\Enums\ConversationPriority. */
 export type ConversationPriority = 'low' | 'normal' | 'high' | 'urgent'
@@ -138,6 +141,8 @@ export interface Conversation {
   status: ConversationStatus
   priority: ConversationPriority
   last_message_at: string | null
+  /** Set only while snoozed; the thread shows when it comes back. */
+  snoozed_until?: string | null
   created_at: string
   inbox?: Inbox
   contact?: Contact

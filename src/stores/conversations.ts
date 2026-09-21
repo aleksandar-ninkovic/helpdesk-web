@@ -9,6 +9,7 @@ import type {
   Message,
   MessageVisibility,
   Paginated,
+  SnoozePreset,
 } from '@/types/helpdesk'
 
 /** What the list can be narrowed by. Empty string means "no filter". */
@@ -207,6 +208,65 @@ export const useConversationsStore = defineStore('conversations', () => {
   }
 
   /**
+   * Puts the open conversation down until a time.
+   *
+   * Takes a preset or an instant, never both, matching the API: a preset is
+   * resolved on the server against the tenant's working hours, which the
+   * browser does not know and should not be told just to label a button.
+   *
+   * The row is dropped from the list rather than updated, because the default
+   * list excludes snoozed threads: leaving it there would show a conversation
+   * the next refresh makes disappear.
+   */
+  async function snooze(options: { preset?: SnoozePreset; until?: string }): Promise<boolean> {
+    if (current.value === null) {
+      return false
+    }
+
+    errors.value = {}
+
+    try {
+      const { data } = await api.post<{ data: Conversation }>(
+        `/api/conversations/${current.value.id}/snooze`,
+        options,
+      )
+
+      current.value = { ...data.data, messages: current.value.messages }
+      list.value = list.value.filter((conversation) => conversation.id !== data.data.id)
+
+      return true
+    } catch (error) {
+      errors.value = extractValidationErrors(error) ?? { snooze: ['Could not snooze.'] }
+
+      return false
+    }
+  }
+
+  /** Brings a snoozed conversation back by hand. Nobody is notified. */
+  async function wake(): Promise<boolean> {
+    if (current.value === null) {
+      return false
+    }
+
+    errors.value = {}
+
+    try {
+      const { data } = await api.delete<{ data: Conversation }>(
+        `/api/conversations/${current.value.id}/snooze`,
+      )
+
+      current.value = { ...data.data, messages: current.value.messages }
+      touchListRow(data.data.id, data.data)
+
+      return true
+    } catch (error) {
+      errors.value = extractValidationErrors(error) ?? { snooze: ['Could not wake.'] }
+
+      return false
+    }
+  }
+
+  /**
    * Patches one row of the list in place, so the list doesn't need refetching.
    * Mutates the existing object rather than replacing it by index. Vue tracks
    * that fine, and it avoids indexed access that TypeScript can't prove is
@@ -295,6 +355,8 @@ export const useConversationsStore = defineStore('conversations', () => {
     close,
     reply,
     update,
+    snooze,
+    wake,
     loadSiblings,
     mergeInto,
     reset,

@@ -103,10 +103,28 @@ export default {
       clear: 'Clear search',
     },
     filters: {
+      inbox: 'Inbox',
+      status: 'Status',
+      assignee: 'Assignee',
       allInboxes: 'All inboxes',
       anyStatus: 'Any status',
       anyone: 'Anyone',
       unassigned: 'Unassigned',
+    },
+    snooze: {
+      action: 'Snooze',
+      /** The heading of the little menu, not a sentence. */
+      until: 'Bring it back',
+      laterToday: 'Later today',
+      tomorrow: 'Tomorrow morning',
+      nextWeek: 'Next week',
+      custom: 'Pick a time…',
+      confirm: 'Snooze',
+      /** Shown on a snoozed thread in place of the button. */
+      snoozedUntil: 'Snoozed until {when}',
+      wake: 'Bring back now',
+      hint: 'It leaves the list and comes back at that time. A reply from the contact brings it back sooner.',
+      failed: 'That could not be snoozed.',
     },
     related: {
       /**
@@ -356,6 +374,7 @@ export default {
   status: {
     open: 'Open',
     pending: 'Pending',
+    snoozed: 'Snoozed',
     resolved: 'Resolved',
     closed: 'Closed',
   },

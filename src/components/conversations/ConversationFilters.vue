@@ -37,20 +37,36 @@ const assigneeOptions = computed(() => [
   ...props.users.map((u) => ({ value: u.id, label: u.name })),
 ])
 
-const statusOptions = [
-  { value: '', label: 'Any status' },
-  { value: 'open', label: 'Open' },
-  { value: 'pending', label: 'Pending' },
-  { value: 'resolved', label: 'Resolved' },
-  { value: 'closed', label: 'Closed' },
-]
+// Built through t() rather than written out. These were hardcoded English
+// until 2026-08-29: they sit in a script array rather than a template, which
+// is exactly where the first extraction pass missed things, and the key for
+// the first one had been sitting unused in en.ts ever since.
+//
+// Snoozed is offered here even though the toolbar will not set it, because
+// asking for it is how somebody reviews what they have put down: the API
+// hides snoozed threads from the default list and shows them on request.
+const statusOptions = computed(() => [
+  { value: '', label: t('conversations.filters.anyStatus') },
+  ...(['open', 'pending', 'snoozed', 'resolved', 'closed'] as const).map((value) => ({
+    value,
+    label: t(`status.${value}`),
+  })),
+])
 </script>
 
 <template>
   <div class="filters">
-    <AppSelect v-model="inbox" label="Inbox" :options="inboxOptions" />
-    <AppSelect v-model="status" label="Status" :options="statusOptions" />
-    <AppSelect v-model="assignee" label="Assignee" :options="assigneeOptions" />
+    <AppSelect v-model="inbox" :label="$t('conversations.filters.inbox')" :options="inboxOptions" />
+    <AppSelect
+      v-model="status"
+      :label="$t('conversations.filters.status')"
+      :options="statusOptions"
+    />
+    <AppSelect
+      v-model="assignee"
+      :label="$t('conversations.filters.assignee')"
+      :options="assigneeOptions"
+    />
   </div>
 </template>
 

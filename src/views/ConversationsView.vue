@@ -10,7 +10,7 @@ import MessageComposer from '@/components/conversations/MessageComposer.vue'
 import RelatedConversations from '@/components/conversations/RelatedConversations.vue'
 import { useConversationsStore } from '@/stores/conversations'
 import { useLookupsStore } from '@/stores/lookups'
-import type { MessageVisibility, Tag } from '@/types/helpdesk'
+import type { MessageVisibility, SnoozePreset, Tag } from '@/types/helpdesk'
 
 const route = useRoute()
 const router = useRouter()
@@ -53,6 +53,17 @@ watch(() => conversations.filters, conversations.loadList, { deep: true })
 function onTagsChanged(tags: Tag[]): void {
   if (conversations.current) {
     conversations.current.tags = tags
+  }
+}
+
+/**
+ * Snoozing takes a thread out of the default list, so the list is reloaded
+ * rather than only the row being dropped: the page that was showing 25 now
+ * shows 24, and the one that would have been 26th belongs on it.
+ */
+async function onSnooze(options: { preset?: SnoozePreset; until?: string }): Promise<void> {
+  if (await conversations.snooze(options)) {
+    void conversations.loadList()
   }
 }
 
@@ -124,6 +135,8 @@ async function send(body: string, visibility: MessageVisibility, files: File[]):
           :users="lookups.users"
           @tags-changed="onTagsChanged"
           @update="conversations.update"
+          @snooze="onSnooze"
+          @wake="conversations.wake"
         />
         <RelatedConversations @merged="onMerged" />
 
