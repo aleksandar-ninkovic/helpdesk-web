@@ -112,6 +112,12 @@ function chooseCustom(): void {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+  /* The toolbar's other controls are a label stacked above a select, so they
+     are two rows tall and this is one. Without this the button centres against
+     that taller block and floats between the label row and the select row.
+     Bottom-aligning puts it on the same line as the things you actually
+     click. */
+  align-self: flex-end;
 }
 
 .menu {
