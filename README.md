@@ -148,9 +148,10 @@ by driving the real app in a headless browser and reading the screenshots.
 
 ## How this was built
 
-This frontend was generated with AI (Claude Code) and checked by me as a user.
-It exists to exercise the API, and a proper design will replace it. The API's
-README explains
+The frontend was generated, and checked by me as a user. It exists to exercise
+the API. I reviewed it far less closely than the API, so I do not know it the
+same way. Once the remaining two phase 1 features are done I plan to rewrite
+parts of it by hand and give it a proper design. The API's README explains
 [how the project as a whole was built](https://github.com/aleksandar-ninkovic/helpdesk-api#how-this-was-built).
 
 ## Roadmap
