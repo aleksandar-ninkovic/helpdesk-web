@@ -19,7 +19,7 @@ export const API_URL =
   import.meta.env.VITE_API_URL ??
   `${window.location.protocol}//${window.location.hostname}:${apiPort}`
 
-// Sanctum's SPA auth is cookie-based (see the lara12 API), not bearer tokens:
+// Sanctum's SPA auth is cookie-based (see helpdesk-api), not bearer tokens:
 // withCredentials sends/receives the session + XSRF-TOKEN cookies, and
 // withXSRFToken tells axios to attach the X-XSRF-TOKEN header even though the
 // SPA and API count as different origins by browser rules (same host,
